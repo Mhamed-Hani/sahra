@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سهرة</title>
-<meta name="claude:search" content="موقع سهرة لبيع كورسات رياضيات جامعية مسجّلة لطلاب الجامعات السعودية، متصمم كله على شكل ورقة امتحان على مكتب كحلي تحت نور لمبة. الطالب يملا خانات جامعته ومادته وموعد امتحانه، يشوف المنهج والدرس المجاني والباقات المتعلّمة بالقلم الأحمر، ويحجز من استمارة على شكل ورقة. يشبه صفحة هبوط لكورس أونلاين.">
+<meta name="claude:search" content="موقع سهرة لبيع كورسات رياضيات جامعية مسجّلة لطلاب الجامعات السعودية، متصمم كله على شكل ورقة امتحان على مكتب كحلي تحت نور لمبة. الطالب يملا خانات جامعته ومادته وموعد امتحانه، يشوف المنهج والدروس المجانية والباقات المتعلّمة بالقلم الأحمر، ويحجز من استمارة على شكل ورقة. يشبه صفحة هبوط لكورس أونلاين.">
 <meta name="description" content="شرح رياضيات مسجّل لطلاب الجامعات السعودية: ماث ١، جبر خطي، رياضيات الأعمال، ماث ٠. خطة مذاكرة على قد الأيام اللي فاضلة على امتحانك.">
 <meta name="theme-color" content="#0E1631">
 <meta property="og:title" content="سهرة · ذاكر ماث في ليلة">
@@ -20,7 +20,7 @@
   <div class="in">
     <div class="top">
       <a class="logo" href="./">سهرة</a>
-      <nav class="nav"><a href="#syl">المنهج</a><a href="#taste">درس ببلاش</a><a href="#pk">الباقات</a><a href="#book">احجز</a></nav>
+      <nav class="nav"><a href="#syl">المنهج</a><a href="#taste">دروس ببلاش</a><a href="#pk">الباقات</a><a href="#book">احجز</a></nav>
     </div>
 
     <div class="stage">
@@ -65,7 +65,7 @@
         </section>
         <div class="foot">
           <a class="go" id="goTop" href="#book">سلّم الورقة واحجز</a>
-          <a class="free" href="#taste">شوف درس ببلاش الأول</a>
+          <a class="free" href="#taste">شوف الـ٧ دروس المجانية الأول</a>
           <span class="sign" id="sign"></span>
         </div>
       </article>
@@ -94,16 +94,21 @@
     <div class="in two">
       <div>
         <h2 class="sec-t"><span class="qn">س٤</span> شوف الشرح بعينك قبل ما تدفع</h2>
-        <p class="sec-s" style="color:var(--lamp)">الدرس شغّال هنا على طول، من غير تسجيل ولا تليجرام.</p>
+        <p class="sec-s" style="color:var(--lamp)">٧ دروس كاملة ببلاش، نفس اللي على قناة تليجرام. أول درس شغّال هنا على طول من غير تسجيل.</p>
         <p class="sec-s">كل درس متقسّم خطوات، وعلى جنب الشاشة عمود بيوريك إنت فين في الدرس والجزء ده بييجي في الامتحان ولا لأ.</p>
         <ul class="list">
-          <li><span class="k">١</span><div><b>درس كامل ببلاش</b><span>مش مقطع دعاية. درس حقيقي من الكورس زي ما هو.</span></div></li>
+          <li><span class="k">١</span><div><b>٧ دروس كاملة ببلاش</b><span>مش مقاطع دعاية. دروس حقيقية من الكورس زي ما هي.</span></div></li>
           <li><span class="k">٢</span><div><b>خطوة خطوة</b><span>كل مسألة بتتحل على السبورة قدامك من أول سطر.</span></div></li>
           <li><span class="k">٣</span><div><b>بنوك ليلة الامتحان</b><span>أسئلة على نمط امتحانات الجامعات السعودية بحلها.</span></div></li>
         </ul>
         <a class="go" id="trialBtn" href="#">شوف الدرس المجاني</a>
       </div>
       <div class="board"><video id="freeVid" src="media/free-math1.mp4" poster="media/free-math1.jpg" controls playsinline preload="none" controlslist="nodownload" style="width:100%;display:block;border-radius:6px;background:#000"></video><p class="vcap">▶ درس "يعني إيه نهاية" من ماث ١، كامل زي ما هو في الكورس</p></div>
+    </div>
+    <div class="in">
+      <h3 class="fl-t">كل الدروس المجانية</h3>
+      <div class="fl" id="freeList"></div>
+      <p class="fl-more"><a class="go" id="tgAll" href="#" target="_blank" rel="noopener">كل الدروس المجانية على قناة تليجرام</a></p>
     </div>
   </section>
 
@@ -112,7 +117,7 @@
       <h2 class="sec-t"><span class="qn">س٥</span> الباقات</h2>
       <p class="sec-s" id="pkSub"></p>
       <div class="pk" id="pkList"></div>
-      <div class="guar"><span class="seal" aria-hidden="true">✓</span><div><b>مفيش مخاطرة</b><span>شوف درس كامل ببلاش قبل ما تدفع. ولو اشتركت وحصلت أي مشكلة في الوصول للمحتوى، بنحلها أو فلوسك بترجعلك.</span></div></div>
+      <div class="guar"><span class="seal" aria-hidden="true">✓</span><div><b>مفيش مخاطرة</b><span>شوف ٧ دروس كاملة ببلاش قبل ما تدفع. ولو اشتركت وحصلت أي مشكلة في الوصول للمحتوى، بنحلها أو فلوسك بترجعلك.</span></div></div>
       <p class="extras" id="extras"></p>
     </div>
   </section>
@@ -154,7 +159,7 @@
         <div class="next" id="next" hidden>
           <p id="nextTxt"></p>
           <a class="go" id="gform" href="#" target="_blank" rel="noopener">افتح الفورم واضغط إرسال</a>
-          <p class="hint">بعد الإرسال: حوّل المبلغ وابعت صورة الإيصال مع رقم الطلب <b id="oid2" dir="ltr"></b> على تليجرام <a id="tgMe" href="#" target="_blank" rel="noopener"></a>، أو ارفعه هو وأي ملفات تانية (شيت، امتحان قديم، سلايدات الدكتور) من هنا:</p>
+          <p class="hint">بعد الإرسال: حوّل المبلغ وابعت صورة الإيصال مع رقم الطلب <b id="oid2" dir="ltr"></b> على <span id="payVia">تليجرام</span> <a id="tgMe" href="#" target="_blank" rel="noopener" dir="ltr"></a>، أو ارفعه هو وأي ملفات تانية (شيت، امتحان قديم، سلايدات الدكتور) من هنا:</p>
           <a class="free" id="upForm" href="#" target="_blank" rel="noopener">ارفع الإيصال أو أي ملفات</a>
         </div>
       </form>
@@ -177,16 +182,16 @@
       </div>
       <div>
         <h2 class="sec-t">مين اللي هيشرحلك</h2>
-        <p class="sec-s">مش هنقولك "أحسن شرح في السعودية". الأرقام دي هي اللي اتعملت فعلًا، والدرس المجاني موجود عشان تحكم بنفسك.</p>
+        <p class="sec-s">مش هنقولك "أحسن شرح في السعودية". الأرقام دي هي اللي اتعملت فعلًا، والدروس المجانية موجودة عشان تحكم بنفسك.</p>
         <div class="facts" id="facts"></div>
         <div class="honest">
           <b>إحنا لسه بادئين، وده في صالحك</b>
           <ul>
             <li>مجموعة اللايف ٦ طلاب بس، ومن غير وقت محدد: من بعد العصر لحد ما تخلّص أسئلتك.</li>
-            <li>مفيش خدمة عملاء: اللي بيرد عليك هو نفسه اللي بيشرح.</li>
-            <li>مش هتدفع على الوعود: شوف درس كامل الأول.</li>
+            <li>فريق صغير بيرد عليك على واتساب من ٢ الضهر لـ ٢ الفجر، وأي سؤال في الشرح بيوصل للمدرس نفسه.</li>
+            <li>مش هتدفع على الوعود: شوف الـ٧ دروس المجانية الأول.</li>
           </ul>
-          <a class="free" href="#taste">شوف الدرس المجاني</a>
+          <a class="free" href="#taste">شوف الدروس المجانية</a>
         </div>
       </div>
     </div>
@@ -204,7 +209,7 @@
 <footer class="band" style="padding-block:24px">
   <div class="in">
     <span>سهرة · شرح رياضيات مسجّل</span>
-    <span><a href="terms.html">الشروط</a></span>
+    <span><a id="waFoot" href="#" target="_blank" rel="noopener" hidden>واتساب سهرة</a> · <a href="terms.html">الشروط</a></span>
   </div>
 </footer>
 

@@ -44,6 +44,17 @@ $("#tName").textContent = D.teacher.name; $("#tLine").textContent = D.teacher.li
 $("#facts").innerHTML = D.teacher.facts.map(([a,b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
 $("#faqList").innerHTML = D.faq.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
 $("#reply").textContent = "بيوصلك " + C.replyPromise;
+/* الدروس المجانية: نفس بوستات قناة تليجرام */
+const chan = C.telegram || "sahra_math";
+$("#tgAll").href = `https://t.me/${chan}`;
+$("#freeList").innerHTML = (C.freeLessons || []).map((l, i) => {
+  const cn = (D.courses[l.c] || {}).name || "";
+  const play = l.local ? `<a class="free" href="#taste" data-play="1">شغّله هنا</a>` : "";
+  return `<div class="fl-c"><span class="fl-n">${ar(i + 1)}</span><div><b>${esc(l.t)}</b><span>${esc(cn)}</span></div>`
+    + `<div class="fl-a">${play}<a class="free" href="https://t.me/${chan}/${l.tg}" target="_blank" rel="noopener">شوفه على تليجرام</a></div></div>`;
+}).join("");
+$("#freeList").addEventListener("click", e => { if (!e.target.dataset.play) return; e.preventDefault(); const v = $("#freeVid"); if (v) { v.scrollIntoView({behavior:"smooth", block:"center"}); v.play().catch(()=>{}); } });
+if (C.whatsapp) { const w = $("#waFoot"); w.href = `https://wa.me/${C.whatsapp}`; w.hidden = false; }
 $("#extras").textContent = "إضافات: " + D.extras.map(([t,p]) => `${t} بـ ${ar(p)} ر.س`).join(" · ");
 if (ref) { $("#refcode").textContent = ref; $("#refoff").textContent = ar(C.refDiscount); $("#refbar").classList.add("on"); $("#fCode").value = ref; }
 const order = (() => { const d = new Date(), p = n => String(n).padStart(2,"0"); return `SH-${p(d.getMonth()+1)}${p(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`; })();
@@ -151,7 +162,9 @@ $("#bookForm").addEventListener("submit", e => {
   };
   try { localStorage.setItem("sahra_last_order", JSON.stringify(v)); } catch(x) {}
   const tgUser = C.contactTg || "mohamed_hani13";
-  $("#oid2").textContent = v.order; const t = $("#tgMe"); t.href = `https://t.me/${tgUser}`; t.textContent = "@" + tgUser;
+  $("#oid2").textContent = v.order; const t = $("#tgMe");
+  if (C.whatsapp) { $("#payVia").textContent = "واتساب"; t.href = wa(`إيصال التحويل لطلب رقم ${v.order}`); t.textContent = "+" + C.whatsapp; }
+  else { t.href = `https://t.me/${tgUser}`; t.textContent = "@" + tgUser; }
   const U = C.upload || {}, up = $("#upForm");
   if (U.url) { up.href = `${U.url}?usp=pp_url&${U.order}=${encodeURIComponent(v.order)}`; up.hidden = false; } else up.hidden = true;
   const g = $("#gform");
