@@ -28,7 +28,7 @@
         <h1>امتحانك قرّب. خلّي الورقة دي تتحل قبله.</h1>
         <p class="lead">املا الخانات اللي في الورقة، وهنقولك تذاكر إيه وفي كام ليلة، والباقة اللي تناسبك.</p>
         <div class="count">
-          <div><b id="cDays">٦</b><span id="cDaysL">أيام على ٢٠ ديسمبر</span></div>
+          <div><b id="cDays">٦</b><span id="cDaysL">أيام على ٢٠ ديسمبر</span><i class="tick" id="tick"></i></div>
           <div><b id="cHours">١٥.٥</b><span>ساعة شرح جاهزة</span></div>
           <div><b id="cOff">١٠</b><span>ر.س خصم بكود المندوب</span></div>
         </div>
@@ -111,6 +111,8 @@
       <h2 class="sec-t"><span class="qn">س٥</span> الباقات</h2>
       <p class="sec-s" id="pkSub"></p>
       <div class="pk" id="pkList"></div>
+      <div class="math paper tilt2" id="math"></div>
+      <div class="guar"><span class="seal" aria-hidden="true">✓</span><div><b>مفيش مخاطرة</b><span>شوف درس كامل ببلاش قبل ما تدفع. ولو اشتركت وحصلت أي مشكلة في الوصول للمحتوى، بنحلها أو فلوسك بترجعلك.</span></div></div>
       <p class="extras" id="extras"></p>
     </div>
   </section>
@@ -148,6 +150,7 @@
         <p class="err" id="err" role="alert"></p>
         <div class="foot"><button class="go" id="send" type="submit">سلّم الاستمارة</button></div>
         <p class="hint" id="hint"></p>
+        <p class="safe">مش هتدفع دلوقتي. بتسلّم الاستمارة، وبيانات التحويل بتوصلك بعدها.</p>
         <div class="next" id="next" hidden>
           <p id="nextTxt"></p>
           <a class="go" id="gform" href="#" target="_blank" rel="noopener">افتح الفورم واضغط إرسال</a>
@@ -161,14 +164,30 @@
   <section class="band" id="who">
     <div class="in who">
       <div class="paper tilt idcard">
-        <div class="ph"><img src="img/avatar.svg" alt="محمد هاني" width="400" height="400"></div>
-        <h4 id="tName"></h4>
-        <p id="tLine"></p>
+        <span class="stamp" aria-hidden="true">سهرة</span>
+        <p class="kick">المدرّس</p>
+        <h3 class="sig" id="tName"></h3>
+        <svg class="under" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M6 16C70 6 170 4 294 12"/></svg>
+        <p class="role" id="tLine"></p>
+        <ul class="creds">
+          <li>بيشرح للسعوديين بلهجة سهلة، على السبورة</li>
+          <li>كل رسالة بيرد عليها بنفسه</li>
+          <li>بيدخل معاك لايف ليلة امتحانك</li>
+        </ul>
       </div>
       <div>
         <h2 class="sec-t">مين اللي هيشرحلك</h2>
-        <p class="sec-s">شرح بالعامية، على السبورة، من غير لف ودوران. الهدف إنك تدخل الامتحان عارف هتكتب إيه.</p>
+        <p class="sec-s">مش هنقولك "أفضل مدرس". الأرقام دي هي اللي اتعملت فعلًا، والدرس المجاني موجود عشان تحكم بنفسك.</p>
         <div class="facts" id="facts"></div>
+        <div class="honest">
+          <b>إحنا لسه بادئين، وده في صالحك</b>
+          <ul>
+            <li>مجموعة اللايف ٦ طلاب بس، يعني سؤالك هيتجاوب.</li>
+            <li>مفيش خدمة عملاء: اللي بيرد عليك هو نفسه اللي بيشرح.</li>
+            <li>مش هتدفع على الوعود: شوف درس كامل الأول.</li>
+          </ul>
+          <a class="free" href="#taste">شوف الدرس المجاني</a>
+        </div>
       </div>
     </div>
   </section>

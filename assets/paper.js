@@ -86,11 +86,21 @@ function render(){
   /* الباقات */
   $("#pkSub").textContent = d <= 3 ? `امتحانك ${dayTxt(d)}، فباقة الفاينل هي اللي هتلحقك.` : `امتحانك ${dayTxt(d)}، يعني لسه فيه وقت تفهم من الأول.`;
   $("#pkList").innerHTML = D.packages.map((p,i) => { const pr = price(p.id), o = off();
-    return `<div class="paper ${i % 2 ? "tilt2" : "tilt"}">${p.id === st.pkg ? '<span class="rec">اختيارك</span>' : ""}
+    const dif = p.id === "gold" ? `<p class="diff">بفرق ${ar(pr - price("full"))} ر.س بس عن الكورس كامل: لايف زيادة + حد تسأله لحد الامتحان</p>` : "";
+    return `<div class="paper ${i % 2 ? "tilt2" : "tilt"}${p.id === st.pkg ? " reco" : ""}">${p.id === st.pkg ? '<span class="rec">اختيارك</span>' : ""}
     <h4>${letters[i]}) ${esc(p.name)}</h4><p style="margin:0;color:var(--muted)">${esc(p.note)}</p>
     <div class="pr">${ar(pr - o)} <small>ر.س${o ? ` بدل ${ar(pr)}` : ""}</small></div>
-    <ul>${p.has.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
+    <ul>${p.has.map(h => `<li>${esc(h)}</li>`).join("")}</ul>${dif}
     <div class="foot"><a class="go" href="#book" data-pick="${p.id}">احجز دي</a></div></div>`; }).join("");
+
+  /* حسبة بسيطة */
+  const fp = price("full") - off(), priv = (D.extras.find(x => x[0].includes("فردية")) || [0,120])[1];
+  $("#math").innerHTML = `<h4>حسبة بسيطة قبل ما تقرر</h4><div class="eq">
+    <span>حصة خصوصي ساعة واحدة (بسعرنا إحنا)</span><b>${ar(priv)} ر.س</b>
+    <span>${c.name} كامل: ${ar(hrs)} ساعة شرح + لايف ليلة الامتحان</span><b>${ar(fp)} ر.س</b>
+    <span class="line"></span>
+    <span class="hl">يعني ساعة الشرح بتكلّفك</span><b class="hl">≈ ${ar(Math.round(fp / Math.max(hrs,1)))} ر.س</b></div>
+    <p class="note">وبتعيد أي درس براحتك لحد آخر الترم، والحصة الخصوصي بتخلص لما الساعة تخلص.</p>`;
 
   /* الدرس المجاني */
   const t = $("#trialBtn"), link = (C.trials || {})[st.c];
@@ -175,4 +185,21 @@ io.observe(book);
 addEventListener("scroll", () => { const r = book.getBoundingClientRect(); dock.classList.toggle("on", scrollY > innerHeight * .8 && !(r.top < innerHeight && r.bottom > 0)); }, { passive: true });
 
 render();
+
+/* إبهار خفيف: عدّاد حي، أرقام بتعد، وكارت المدرس بيتكتب */
+(function(){
+  const end = new Date(2026, 11, 20), tk = $("#tick");
+  const tickF = () => { const ms = end - Date.now(); if (ms <= 0 || !tk) { if (tk) tk.textContent = ""; return; }
+    const h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60, p = n => ar(String(n).padStart(2,"0"));
+    tk.textContent = `و ${p(h)}:${p(m)}:${p(s)}`; };
+  tickF(); setInterval(tickF, 1000);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const countUp = el => { const raw = el.textContent, n = +raw.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d]/g, ""); if (!n || calm) return;
+    const pre = raw.startsWith("+") ? "+" : "", t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 1200), v = Math.round(n * (1 - Math.pow(1 - k, 3))); el.textContent = pre + ar(v); if (k < 1) requestAnimationFrame(step); else el.textContent = raw; };
+    requestAnimationFrame(step); };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target);
+    if (e.target.id === "facts") e.target.querySelectorAll("b").forEach(countUp); else e.target.classList.add("on"); }), { threshold: .35 });
+  [$("#facts"), $(".idcard")].forEach(el => el && io.observe(el));
+})();
 }
