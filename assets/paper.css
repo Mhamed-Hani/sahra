@@ -189,3 +189,4 @@ main .paper:not(.idcard){background-image:repeating-linear-gradient(0deg,transpa
 .form label{font-weight:700}
 .faq summary::before{content:"س";font:700 18px "Aref Ruqaa",serif;color:var(--pen)}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;translate:none;transition:none}.sec-t::after{transform:none;transition:none}}
+.vcap{margin:8px 0 0;font-size:13.5px;color:#C3CBE3;text-align:center}
