@@ -1,0 +1,150 @@
+:root{color-scheme:dark;--night:#0E1631;--night2:#152049;--night3:#1D2A5C;--lamp:#FFC24D;--pen:#D93A3F;--paper:#F5F0E3;--paper2:#EAE3D0;--ink:#1A2042;--muted:#5B6386;--chalk:#E6EBF7;--soft:#9DA9CB;--blue:#1d3fbf}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+html,body{margin:0}
+body{background:var(--night);color:var(--chalk);font:16px/1.6 "Readex Pro",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+.band{padding:clamp(36px,6vw,80px) max(4vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.desk{position:relative;padding-top:16px;background:radial-gradient(ellipse 70% 55% at 85% 0%,rgba(255,194,77,.30),rgba(255,194,77,.06) 55%,transparent 75%),linear-gradient(180deg,var(--night2),var(--night) 70%)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.logo{font:700 30px/1 "Aref Ruqaa",serif;color:var(--lamp);text-decoration:none}
+.nav{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+.nav a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover{color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,640px);gap:clamp(20px,5vw,64px);align-items:center}
+h1{font:700 clamp(34px,5.2vw,52px)/1.08 "Readex Pro",sans-serif;margin:0 0 14px;color:#fff}
+.lead{color:#C3CBE3;font-size:17px;max-width:36ch;margin:0 0 22px}
+.count{display:flex;gap:10px;flex-wrap:wrap}
+.count div{background:rgba(255,255,255,.06);border:1px solid rgba(214,223,245,.14);border-radius:12px;padding:10px 14px}
+.count b{display:block;font-size:26px;color:var(--lamp);line-height:1.1}
+.count span{font-size:13px;color:var(--soft)}
+.refbar{display:none;margin-top:14px;background:rgba(217,58,63,.15);border:1px dashed var(--pen);border-radius:10px;padding:8px 12px;font-size:14px}
+.refbar.on{display:block}
+
+/* الورقة */
+.paper{position:relative;color:var(--ink);background:var(--paper);border-radius:4px;padding:20px clamp(16px,4vw,34px);box-shadow:0 2px 0 #d9d1bb,0 30px 60px -20px rgba(0,0,0,.65),18px 26px 0 -8px rgba(5,9,26,.45)}
+.tilt{transform:rotate(-1.4deg)}
+.tilt2{transform:rotate(.7deg)}
+.paper::before{content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;background:radial-gradient(ellipse 80% 60% at 90% 0%,rgba(255,220,138,.3),transparent 70%)}
+.staple{position:absolute;top:14px;right:22px;width:38px;height:6px;border-radius:3px;background:linear-gradient(#cfd3dc,#8d93a1);transform:rotate(-38deg)}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.head h2{margin:0;font:700 clamp(24px,4vw,32px)/1.15 "Aref Ruqaa",serif}
+.head p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+.grade{position:relative;flex:none;width:96px;height:96px;display:grid;place-items:center;text-align:center;color:var(--pen);font:700 15px/1.15 "Aref Ruqaa",serif;transform:rotate(8deg)}
+.grade svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.grade path{fill:none;stroke:var(--pen);stroke-width:3;stroke-linecap:round}
+.grade b{display:block;font-size:30px}
+.grid{width:100%;border-collapse:collapse;margin:14px 0 6px;font-size:14px}
+.grid td{border:1.5px solid var(--ink);padding:2px 8px;vertical-align:middle}
+.grid td.k{width:30%;background:var(--paper2);font-weight:600}
+select,input,textarea{width:100%;font:600 17px "Readex Pro",sans-serif;color:var(--blue);background:transparent;border:0;border-bottom:1.5px dashed #9aa3c4;padding:6px 2px;min-height:40px;border-radius:0}
+select{cursor:pointer;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--blue) 50%),linear-gradient(135deg,var(--blue) 50%,transparent 50%);background-position:10px 55%,4px 55%;background-size:6px 6px;background-repeat:no-repeat}
+input::placeholder,textarea::placeholder{color:#9aa3c4;font-weight:400}
+select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+.q{margin-top:12px}
+.q h3{margin:0 0 8px;font-size:16px;font-weight:700}
+.q h3 em,.qn{font-style:normal;display:inline-block;background:var(--ink);color:var(--paper);border-radius:4px;padding:0 7px;margin-left:6px;font-size:14px}
+.ans{font:400 clamp(21px,3.2vw,26px)/1.35 "Aref Ruqaa",serif;color:var(--pen);margin:0;padding-right:6px}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.opts button{all:unset;box-sizing:border-box;position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:46px;padding:4px 10px;border-radius:8px;cursor:pointer}
+.opts button:hover{background:rgba(26,32,66,.05)}
+.opts .l{font-weight:700;font-size:17px;text-align:center}
+.opts .n{font-weight:600}
+.opts .n small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.opts .p{font-weight:700;font-size:18px;white-space:nowrap}
+.opts .p small{font-size:12px;font-weight:400}
+.opts .p s{font-size:13px;color:var(--muted);font-weight:400;margin-left:4px}
+.opts svg{position:absolute;inset:-4px -8px;width:calc(100% + 16px);height:calc(100% + 8px);overflow:visible;pointer-events:none}
+.opts path{fill:none;stroke:var(--pen);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1400;stroke-dashoffset:1400}
+.opts button[aria-pressed=true] path{animation:draw .55s ease-out forwards}
+.tip{position:absolute;left:-6px;top:-14px;font:700 15px "Aref Ruqaa",serif;color:var(--pen);transform:rotate(-6deg)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.inc{margin:8px 0 0;padding:8px 12px;border-right:3px solid var(--pen);background:rgba(217,58,63,.06);font-size:14px}
+.inc ul{margin:0;padding-right:18px;display:flex;flex-wrap:wrap;gap:2px 22px}
+.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:10px;background:var(--lamp);color:var(--ink);font:700 17px "Readex Pro",sans-serif;text-decoration:none;border:0;cursor:pointer;box-shadow:0 3px 0 #c98f1a}
+.go:active{transform:translateY(2px);box-shadow:0 1px 0 #c98f1a}
+.go[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+.free{color:var(--ink);font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+.sign{margin-inline-start:auto;font:400 20px "Aref Ruqaa",serif;color:var(--muted)}
+.pen{position:absolute;width:min(300px,55vw);left:max(2vw,8px);bottom:-20px;transform:rotate(-24deg);filter:drop-shadow(10px 14px 0 rgba(5,9,26,.5));pointer-events:none}
+
+/* الأقسام */
+.sec-t{font:700 clamp(28px,4vw,40px)/1.15 "Readex Pro",sans-serif;color:#fff;margin:0 0 8px}
+.sec-t .qn{font-size:.5em;vertical-align:middle;background:var(--lamp);color:var(--ink);padding:2px 10px}
+.sec-s{color:#C3CBE3;margin:0 0 26px;max-width:60ch}
+.syl{display:grid;gap:0;border:1.5px solid var(--ink)}
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 14px;padding:12px 14px;border-bottom:1.5px solid var(--ink);align-items:start}
+.ch:last-child{border-bottom:0}
+.ch .num{font:700 22px "Aref Ruqaa",serif;text-align:center}
+.ch h4{margin:0;font-size:17px}
+.ch p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.ch .t{font-weight:700;white-space:nowrap;font-size:15px}
+.ch .t.soon{color:var(--pen);font:700 17px "Aref Ruqaa",serif;transform:rotate(-3deg)}
+.ch.fin{background:rgba(255,194,77,.18)}
+.ch .bar{grid-column:2/4;height:6px;background:var(--paper2);border-radius:3px;overflow:hidden}
+.ch .bar i{display:block;height:100%;background:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,4vw,40px);align-items:center}
+.board{border-radius:10px;overflow:hidden;border:8px solid #3b2a1a;box-shadow:0 20px 40px -18px rgba(0,0,0,.7);transform:rotate(1deg)}
+.list{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:12px}
+.list li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start}
+.list li b{display:block;color:#fff}
+.list li span{color:#C3CBE3;font-size:15px}
+.list .k{width:30px;height:30px;border-radius:50%;border:2px solid var(--lamp);color:var(--lamp);display:grid;place-items:center;font-weight:700}
+.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pk .paper{padding:18px}
+.pk h4{margin:0;font:700 24px "Aref Ruqaa",serif}
+.pk .pr{font-size:34px;font-weight:700;line-height:1.1;margin:8px 0}
+.pk .pr small{font-size:14px;font-weight:400}
+.pk ul{margin:10px 0 0;padding-right:18px;font-size:15px}
+.pk .rec{position:absolute;top:-14px;left:14px;background:var(--pen);color:#fff;font:700 15px "Aref Ruqaa",serif;padding:2px 12px;border-radius:4px;transform:rotate(-4deg)}
+.extras{margin-top:16px;color:#C3CBE3;font-size:15px}
+.who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,40px);align-items:center}
+.idcard{width:min(300px,80vw)}
+.idcard .ph{aspect-ratio:1;background:linear-gradient(160deg,var(--night3),var(--night));border-radius:4px;display:grid;place-items:center;color:var(--lamp);font:700 64px "Aref Ruqaa",serif}
+.idcard h4{margin:10px 0 0;font-size:20px}
+.idcard p{margin:0;color:var(--muted);font-size:14px}
+.facts{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px}
+.facts div{min-width:120px}
+.facts b{display:block;font-size:34px;color:var(--lamp);line-height:1.1}
+.facts span{color:#C3CBE3;font-size:14px}
+.faq details{border-bottom:1.5px dashed #b9b29d;padding:12px 0}
+.faq summary{cursor:pointer;font-weight:700;list-style:none;display:flex;gap:10px;min-height:28px}
+.faq summary::before{content:"✎";color:var(--pen)}
+.faq p{margin:8px 0 0;color:#3b4266}
+.form .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 20px}
+.form label{display:block;font-size:14px;font-weight:600;margin-top:10px}
+.form .sum{margin:16px 0 0;padding:12px 14px;border:1.5px solid var(--ink);list-style:none}
+.form .sum li{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.form .sum .tot{border-top:1.5px solid var(--ink);margin-top:6px;padding-top:8px;font-size:18px;font-weight:700}
+.form .hint{font-size:14px;color:var(--muted);margin:10px 0 0}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+footer{border-top:1px solid rgba(214,223,245,.12);color:var(--soft);font-size:14px}
+footer .in{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{min-height:44px;display:inline-flex;align-items:center;margin-inline-end:16px}
+.dock{position:fixed;inset:auto 12px 12px 12px;z-index:5;display:none;justify-content:space-between;align-items:center;gap:10px;background:var(--ink);border:1px solid rgba(255,194,77,.4);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.dock b{color:var(--lamp)}
+.dock .go{min-height:44px;font-size:15px;padding:0 16px}
+@media (max-width:860px){
+  .stage,.two,.who{grid-template-columns:minmax(0,1fr)}
+  .pk{grid-template-columns:minmax(0,1fr)}
+  .tilt{transform:rotate(-.8deg)}
+  .pen{display:none}
+  .dock.on{display:flex}
+  body{padding-bottom:70px}
+}
+@media (max-width:480px){
+  .grade{width:78px;height:78px;font-size:13px}.grade b{font-size:24px}
+  .grid td.k{width:36%}
+  .sign{display:none}
+  .form .row{grid-template-columns:minmax(0,1fr)}
+  .ch{grid-template-columns:32px minmax(0,1fr) auto;padding:10px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.opts path{animation:none!important;stroke-dashoffset:0}}
+
+textarea{resize:vertical;line-height:1.5;font-weight:400}
+.form .err{color:#C2272D;font-weight:600;margin:10px 0 0;min-height:0}
+.form .next{margin-top:16px;padding:14px;border:2px dashed var(--ink)}
+.form .next p{margin:0 0 10px}

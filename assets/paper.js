@@ -1,0 +1,178 @@
+{
+const D = window.SAHRA, C = D.config, $ = s => document.querySelector(s);
+const ar = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const qs = new URLSearchParams(location.search);
+
+/* كود المندوب: أول مندوب جاب الطالب هو اللي بيتحسب */
+const clean = s => (s || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 16);
+function readRef(){ try { const r = JSON.parse(localStorage.getItem("sahra_ref") || "null"); if (r && r.exp > Date.now()) return r.code; } catch(e){} const m = document.cookie.match(/(?:^|; )sahra_ref=([^;]+)/); return m ? decodeURIComponent(m[1]) : ""; }
+function saveRef(code){ try { localStorage.setItem("sahra_ref", JSON.stringify({ code, exp: Date.now() + C.refDays * 864e5 })); } catch(e){} document.cookie = `sahra_ref=${encodeURIComponent(code)}; max-age=${C.refDays * 86400}; path=/; SameSite=Lax`; }
+let ref = readRef();
+const incoming = clean(qs.get("src") || qs.get("ref"));
+if (incoming && !ref) { ref = incoming; saveRef(ref); }
+
+const st = {
+  u: D.unis.some(x => x.id === qs.get("u")) ? qs.get("u") : "taibah",
+  c: D.courses[qs.get("c")] ? qs.get("c") : "math1",
+  d: [1,2,3,6,14].includes(+qs.get("d")) ? +qs.get("d") : 6,
+  pkg: null, auto: true
+};
+const uni = () => D.unis.find(x => x.id === st.u), course = () => D.courses[st.c];
+const pkg = () => D.packages.find(x => x.id === st.pkg);
+const off = () => ref ? C.refDiscount : 0;
+const price = id => course().prices[id];
+const wa = t => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t)}`;
+const letters = ["أ","ب","ج"];
+const ring = "M18 30C10 8 120 2 300 6c160 3 260 6 262 24 2 20-150 26-300 24C120 52 20 50 14 34";
+const dayTxt = d => ({1:"بكرة",2:"بعد يومين",3:"بعد ٣ أيام",6:"بعد أسبوع تقريبًا",14:"بعد أكتر من أسبوع"})[d];
+
+function hm(m){ const h = Math.floor(m/60), half = m%60 >= 20; const H = h===0?"":h===1?"ساعة":h===2?"ساعتين":`${ar(h)} ساعات`; return half ? (H ? H+" ونص" : "نص ساعة") : (H||"ساعة"); }
+function chapters(){ const g = uni().g; return course().chapters.filter(ch => !ch.only || ch.only === g); }
+
+/* ثابت */
+const sel = (el, items) => el.innerHTML = items.map(([v,t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
+sel($("#uni"), D.unis.map(u => [u.id, u.name])); sel($("#fUni"), D.unis.map(u => [u.id, u.name]));
+sel($("#subj"), D.order.map(k => [k, D.courses[k].name])); sel($("#fSubj"), D.order.map(k => [k, D.courses[k].name]));
+sel($("#fPkg"), D.packages.map(p => [p.id, p.name]));
+const today = new Date(); today.setHours(0,0,0,0);
+const left = Math.max(0, Math.round((new Date(2026, 11, 20) - today) / 864e5));
+$("#cDays").textContent = ar(left); $("#cDaysL").textContent = left === 1 ? "يوم على ٢٠ ديسمبر" : "أيام على ٢٠ ديسمبر";
+$("#cOff").textContent = ar(C.refDiscount);
+$("#sign").textContent = D.teacher.name;
+$("#tName").textContent = D.teacher.name; $("#tLine").textContent = D.teacher.line;
+$("#facts").innerHTML = D.teacher.facts.map(([a,b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
+$("#faqList").innerHTML = D.faq.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+$("#reply").textContent = "بيوصلك " + C.replyPromise;
+$("#extras").textContent = "إضافات: " + D.extras.map(([t,p]) => `${t} بـ ${ar(p)} ر.س`).join(" · ");
+if (ref) { $("#refcode").textContent = ref; $("#refoff").textContent = ar(C.refDiscount); $("#refbar").classList.add("on"); $("#fCode").value = ref; }
+const order = (() => { const d = new Date(), p = n => String(n).padStart(2,"0"); return `SH-${p(d.getMonth()+1)}${p(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`; })();
+$("#oid").textContent = order; $("#fOrder").value = order;
+
+function render(){
+  const c = course(), d = st.d, chs = chapters();
+  if (st.auto) st.pkg = d <= 3 ? "final" : "full";
+  const ready = chs.filter(ch => ch.status === "ready");
+  const all = ready.reduce((s,ch) => s + ch.m, 0), fin = ready.filter(ch => ch.final).reduce((s,ch) => s + ch.m, 0);
+  const hrs = Math.round(all / 30) / 2;
+  $("#title").textContent = `اختبار نهائي · ${c.name}`;
+  $("#cHours").textContent = ar(hrs);
+  const per = Math.ceil((st.pkg === "final" ? fin : all) / d);
+  const nights = d === 1 ? "ليلة واحدة" : d === 2 ? "ليلتين" : `${ar(d)} ليالي`;
+  $("#a1").textContent = st.pkg === "final"
+    ? `أيوه. ركّز على بنوك الأسئلة ومراجعة الفاينل: ${hm(per)} كل ليلة.`
+    : per > 360 ? `صعب تلحق الكل في ${nights}. خد باقة الفاينل وركّز على البنوك.`
+    : `أيوه. ${ar(hrs)} ساعة متقسّمة على ${nights}: ${hm(per)} كل ليلة.`;
+  $("#opts").innerHTML = D.packages.map((p,i) => { const pr = price(p.id), o = off();
+    return `<li><button type="button" data-id="${p.id}" aria-pressed="${p.id === st.pkg}">
+    <span class="l">${letters[i]}</span><span class="n">${esc(p.name)}<small>${esc(p.note)}</small></span>
+    <span class="p">${o ? `<s>${ar(pr)}</s>` : ""}${ar(pr - o)} <small>ر.س</small></span>
+    <svg viewBox="0 0 580 60" preserveAspectRatio="none" aria-hidden="true"><path d="${ring}"/></svg>
+    ${p.id === st.pkg && st.auto ? '<span class="tip">الأنسب ليك</span>' : ""}</button></li>`; }).join("");
+  $("#inc").innerHTML = `<ul>${pkg().has.map(h => `<li>${esc(h)}</li>`).join("")}</ul>`;
+  $("#gNum").textContent = ar(price(st.pkg) - off());
+  $("#goTop").textContent = `سلّم الورقة واحجز ${pkg().name}`;
+
+  /* المنهج */
+  const max = Math.max(...chs.map(ch => ch.m), 1);
+  $("#sylSub").textContent = `${c.name} (${c.en}) لطلاب ${uni().name}. ${c.tag}.`;
+  $("#sylList").innerHTML = chs.map((ch,i) => `<div class="ch${ch.final ? " fin" : ""}">
+    <span class="num">${ar(i+1)}</span>
+    <div><h4>${esc(ch.t)}</h4><p>${ch.l.map(esc).join(" · ")}</p></div>
+    ${ch.status === "ready" ? `<span class="t">${hm(ch.m)}</span>` : `<span class="t soon">ينزل ${esc(ch.when || "قريب")}</span>`}
+    ${ch.status === "ready" ? `<div class="bar"><i style="width:${Math.round(ch.m / max * 100)}%"></i></div>` : ""}
+  </div>`).join("");
+
+  /* الباقات */
+  $("#pkSub").textContent = d <= 3 ? `امتحانك ${dayTxt(d)}، فباقة الفاينل هي اللي هتلحقك.` : `امتحانك ${dayTxt(d)}، يعني لسه فيه وقت تفهم من الأول.`;
+  $("#pkList").innerHTML = D.packages.map((p,i) => { const pr = price(p.id), o = off();
+    return `<div class="paper ${i % 2 ? "tilt2" : "tilt"}">${p.id === st.pkg ? '<span class="rec">اختيارك</span>' : ""}
+    <h4>${letters[i]}) ${esc(p.name)}</h4><p style="margin:0;color:var(--muted)">${esc(p.note)}</p>
+    <div class="pr">${ar(pr - o)} <small>ر.س${o ? ` بدل ${ar(pr)}` : ""}</small></div>
+    <ul>${p.has.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
+    <div class="foot"><a class="go" href="#book" data-pick="${p.id}">احجز دي</a></div></div>`; }).join("");
+
+  /* الدرس المجاني */
+  const t = $("#trialBtn"), link = (C.trials || {})[st.c];
+  if (link) { t.href = link; t.target = "_blank"; t.rel = "noopener"; t.textContent = "شوف الدرس المجاني"; t.removeAttribute("aria-disabled"); }
+  else if (C.whatsapp) { t.href = wa(`السلام عليكم، أبغى الدرس المجاني لمادة ${c.name} (${uni().short})`); t.target = "_blank"; t.textContent = "اطلب الدرس المجاني"; t.removeAttribute("aria-disabled"); }
+  else if (C.contactTg) { t.href = `https://t.me/${C.contactTg}`; t.target = "_blank"; t.rel = "noopener"; t.textContent = "اطلب الدرس المجاني على تليجرام"; t.removeAttribute("aria-disabled"); }
+  else { t.href = "#taste"; t.setAttribute("aria-disabled", "true"); t.textContent = "الدرس المجاني بينزل هنا قريب"; }
+
+  /* الاستمارة */
+  $("#fUni").value = st.u; $("#fSubj").value = st.c; $("#fPkg").value = st.pkg; $("#fExam").value = dayTxt(d);
+  formSum();
+  $("#dPkg").textContent = pkg().name; $("#dPr").textContent = `${ar(price(st.pkg) - off())} ر.س`;
+  try { history.replaceState(null, "", `?u=${st.u}&c=${st.c}${d !== 6 ? "&d=" + d : ""}${location.hash}`); } catch(e){}
+}
+
+function formSum(){
+  const c = D.courses[$("#fSubj").value], u = D.unis.find(x => x.id === $("#fUni").value), p = D.packages.find(x => x.id === $("#fPkg").value);
+  const code = clean($("#fCode").value), o = code ? C.refDiscount : 0, pr = c.prices[p.id];
+  $("#fPrice").value = pr - o;
+  $("#sum").innerHTML = `<li><span>المادة</span><b>${esc(c.name)} · ${esc(c.en)}</b></li><li><span>الجامعة</span><b>${esc(u.name)}</b></li><li><span>الباقة</span><b>${esc(p.name)}</b></li>`
+    + (o ? `<li><span>خصم كود ${esc(code)}</span><b>−${ar(o)} ر.س</b></li>` : "")
+    + `<li class="tot"><span>المطلوب</span><b>${ar(pr - o)} ر.س</b></li>`;
+  $("#send").textContent = "سلّم الاستمارة";
+  $("#next").hidden = true;
+  $("#hint").textContent = `الخصم بيتأكد بعد مراجعة الكود. الرد ${C.replyPromise}.`;
+}
+
+$("#opts").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.pkg = b.dataset.id; st.auto = false; render(); });
+$("#pkList").addEventListener("click", e => { const a = e.target.closest("[data-pick]"); if (!a) return; st.pkg = a.dataset.pick; st.auto = false; render(); });
+$("#uni").value = st.u; $("#subj").value = st.c; $("#days").value = String(st.d);
+$("#uni").onchange = e => { st.u = e.target.value; render(); };
+$("#subj").onchange = e => { st.c = e.target.value; render(); };
+$("#days").onchange = e => { st.d = +e.target.value; st.auto = true; render(); };
+["#fUni","#fSubj","#fPkg"].forEach(s => $(s).addEventListener("change", formSum));
+$("#fCode").addEventListener("input", e => { const v = clean(e.target.value); if (v.length >= 3 && v !== ref) { ref = v; saveRef(v); } formSum(); });
+$("#trialBtn").addEventListener("click", e => { if (e.currentTarget.getAttribute("aria-disabled")) e.preventDefault(); });
+
+/* الحجز: الموقع بيجهّز الطلب، والتسجيل الفعلي بيحصل في فورم جوجل.
+   السعر والخصم هنا للعرض بس: المراجعة والتأكيد بيحصلوا في الشيت (الكود لازم يكون في قايمة المناديب، والإيصال لازم يطابق السعر). */
+const F = C.form || {}, E = F.entries || {};
+const phoneOk = v => /^(\+?9665\d{8}|05\d{8}|5\d{8}|\+?\d{10,15})$/.test(v.replace(/[\s-]/g, ""));
+const cut = (v, n) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+$("#bookForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, data = new FormData(f), err = $("#err");
+  err.textContent = "";
+  if (data.get("bot")) return;
+  const name = cut(data.get("name"), 60), phone = cut(data.get("phone"), 16);
+  if (name.length < 2) { err.textContent = "اكتب اسمك."; $("#fName").focus(); return; }
+  if (!phoneOk(phone)) { err.textContent = "اكتب رقم جوال صحيح، مثلًا 05xxxxxxxx."; $("#fPhone").focus(); return; }
+  const c = D.courses[data.get("course")], u = D.unis.find(x => x.id === data.get("uni")), p = D.packages.find(x => x.id === data.get("package"));
+  const v = {
+    order: data.get("order"), name, phone, tg: cut(data.get("tg"), 33).replace(/^@?/, "@").replace(/^@$/, ""),
+    uni: u.name, college: cut(data.get("college"), 60), course: `${c.name} (${c.en})`, package: p.name,
+    code: clean(data.get("code")), price: data.get("price"), exam: (data.get("examDate") ? data.get("examDate") + " · " : "") + data.get("exam"), note: cut(data.get("note"), 400)
+  };
+  try { localStorage.setItem("sahra_last_order", JSON.stringify(v)); } catch(x) {}
+  const tgUser = C.contactTg || "mohamed_hani13";
+  $("#oid2").textContent = v.order; const t = $("#tgMe"); t.href = `https://t.me/${tgUser}`; t.textContent = "@" + tgUser;
+  const U = C.upload || {}, up = $("#upForm");
+  if (U.url) { up.href = `${U.url}?usp=pp_url&${U.order}=${encodeURIComponent(v.order)}`; up.hidden = false; } else up.hidden = true;
+  const g = $("#gform");
+  if (F.url) {
+    const q = new URLSearchParams({ usp: "pp_url" });
+    for (const k in E) if (v[k]) q.set(E[k], v[k]);
+    g.href = `${F.url}?${q}`; g.textContent = "افتح الفورم واضغط إرسال";
+    $("#nextTxt").innerHTML = "<b>خطوة أخيرة:</b> اضغط الزرار ده، هيفتحلك فورم جوجل متعبّي ببياناتك. راجعها واضغط <b>إرسال</b> هناك عشان طلبك يتسجل.";
+  } else {
+    const msg = `السلام عليكم، أبغى أحجز:\nرقم الطلب: ${v.order}\nالاسم: ${v.name}\nالجوال: ${v.phone}\n${v.course}\n${v.uni}${v.college ? " · " + v.college : ""}\n${v.package}: ${v.price} ريال\nكود: ${v.code || "-"}\n${v.note}`;
+    g.href = C.whatsapp ? wa(msg) : `https://t.me/${tgUser}`; g.textContent = C.whatsapp ? "ابعت الطلب على واتساب" : "ابعت الطلب على تليجرام";
+    $("#nextTxt").innerHTML = "<b>خطوة أخيرة:</b> طلبك اتنسخ. اضغط الزرار وابعته في رسالة (الصق) عشان يتسجل.";
+    try { navigator.clipboard && navigator.clipboard.writeText(msg); } catch(x) {}
+  }
+  $("#next").hidden = false; $("#send").textContent = "اتجهّز طلبك ✓";
+  $("#next").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+/* الشريط السفلي على الموبايل يظهر بعد أول شاشة */
+const dock = $("#dock"), book = $("#book");
+const io = new IntersectionObserver(es => { const top = window.scrollY > innerHeight * .8; const atBook = es.some(x => x.target === book && x.isIntersecting); dock.classList.toggle("on", top && !atBook); }, { threshold: 0 });
+io.observe(book);
+addEventListener("scroll", () => { const r = book.getBoundingClientRect(); dock.classList.toggle("on", scrollY > innerHeight * .8 && !(r.top < innerHeight && r.bottom > 0)); }, { passive: true });
+
+render();
+}
