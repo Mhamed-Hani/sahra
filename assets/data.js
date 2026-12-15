@@ -154,7 +154,8 @@ window.SAHRA = {
     }
   },
 
-  order: ["math1", "linear", "business", "math0"],
+  order: ["math1"],            // المواد اللي بتتباع دلوقتي بس
+  soon: ["linear", "business", "math0"], // بتظهر "قريب" ومش بتتحجز
 
   packages: [
     { id: "final", name: "باقة الفاينل", note: "لو امتحانك قريب",

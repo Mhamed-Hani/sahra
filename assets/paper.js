@@ -14,7 +14,7 @@ if (incoming && !ref) { ref = incoming; saveRef(ref); }
 
 const st = {
   u: D.unis.some(x => x.id === qs.get("u")) ? qs.get("u") : "taibah",
-  c: D.courses[qs.get("c")] ? qs.get("c") : "math1",
+  c: D.order.includes(qs.get("c")) ? qs.get("c") : "math1",
   d: [1,2,3,6,14].includes(+qs.get("d")) ? +qs.get("d") : 6,
   pkg: null, auto: true
 };
@@ -75,7 +75,7 @@ function render(){
 
   /* المنهج */
   const max = Math.max(...chs.map(ch => ch.m), 1);
-  $("#sylSub").textContent = `${c.name} (${c.en}) لطلاب ${uni().name}. ${c.tag}.`;
+  $("#sylSub").textContent = `${c.name} (${c.en}) لطلاب ${uni().name}. ${c.tag}.` + ((D.soon||[]).length ? ` (نازل قريب: ${(D.soon||[]).map(k => D.courses[k].name).join("، ")})` : "");
   $("#sylList").innerHTML = chs.map((ch,i) => `<div class="ch${ch.final ? " fin" : ""}">
     <span class="num">${ar(i+1)}</span>
     <div><h4>${esc(ch.t)}</h4><p>${ch.l.map(esc).join(" · ")}</p></div>
