@@ -108,7 +108,8 @@ function render(){
   const t = $("#trialBtn"), link = (C.trials || {})[st.c];
   if (st.c === "math1" && $("#freeVid")) { t.href = "#taste"; t.removeAttribute("target"); t.textContent = "شغّل الدرس المجاني"; t.onclick = e => { e.preventDefault(); const v = $("#freeVid"); v.scrollIntoView({behavior:"smooth", block:"center"}); v.play().catch(()=>{}); }; t.removeAttribute("aria-disabled"); }
   else if (link) { t.onclick = null; t.href = link; t.target = "_blank"; t.rel = "noopener"; t.textContent = "شوف الدرس المجاني"; t.removeAttribute("aria-disabled"); }
-  else if (C.whatsapp) { t.href = wa(`السلام عليكم، أبغى الدرس المجاني لمادة ${c.name} (${uni().short})`); t.target = "_blank"; t.textContent = "اطلب الدرس المجاني"; t.removeAttribute("aria-disabled"); }
+  else if ((C.freeLessons || []).some(l => l.c === st.c)) { t.href = "#freeList"; t.removeAttribute("target"); t.textContent = "شوف الدرس المجاني"; t.onclick = e => { e.preventDefault(); const f = $("#freeList"); if (f) f.scrollIntoView({behavior:"smooth", block:"center"}); }; t.removeAttribute("aria-disabled"); }
+  else if (C.whatsapp) { t.onclick = null; t.href = wa(`السلام عليكم، أبغى الدرس المجاني لمادة ${c.name} (${uni().short})`); t.target = "_blank"; t.textContent = "اطلب الدرس المجاني"; t.removeAttribute("aria-disabled"); }
   else if (C.contactTg) { t.href = `https://t.me/${C.contactTg}`; t.target = "_blank"; t.rel = "noopener"; t.textContent = "اطلب الدرس المجاني على تليجرام"; t.removeAttribute("aria-disabled"); }
   else { t.href = "#taste"; t.setAttribute("aria-disabled", "true"); t.textContent = "الدرس المجاني بينزل هنا قريب"; }
 
