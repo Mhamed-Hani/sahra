@@ -21,7 +21,7 @@ window.SAHRA = {
     trials: { math1: "https://t.me/sahra_math/7", linear: "", business: "", math0: "" }, // لينك الدرس المجاني لكل مادة (يوتيوب Unlisted مثلًا)
     refDiscount: 10,       // خصم كود المندوب بالريال
     refDays: 30,           // الكود بيفضل محفوظ كام يوم
-    replyPromise: "خلال ساعة، لحد ٣ الفجر",
+    replyPromise: "خلال ساعة، من ٢ الضهر لـ ٢ الفجر (بتوقيت السعودية)",
     season: "موسم الفاينل"
   },
 
