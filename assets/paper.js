@@ -51,7 +51,7 @@ $("#freeList").innerHTML = (C.freeLessons || []).map((l, i) => {
   const cn = (D.courses[l.c] || {}).name || "";
   const play = l.local ? `<a class="free" href="#taste" data-play="1">شغّله هنا</a>` : "";
   return `<div class="fl-c"><span class="fl-n">${ar(i + 1)}</span><div><b>${esc(l.t)}</b><span>${esc(cn)}</span></div>`
-    + `<div class="fl-a">${play}${l.tg ? `<a class="free" href="https://t.me/${chan}/${l.tg}" target="_blank" rel="noopener">شوفه على تليجرام</a>` : `<span class="fl-soon">قريب على تليجرام</span>`}</div></div>`;
+    + `<div class="fl-a">${play}${l.tg ? `<a class="free" href="https://t.me/${chan}/${l.tg}" target="_blank" rel="noopener">شوفه على تليجرام</a>` : `<span class="fl-soon">بينزل على تليجرام قريب</span>`}</div></div>`;
 }).join("");
 $("#freeList").addEventListener("click", e => { if (!e.target.dataset.play) return; e.preventDefault(); const v = $("#freeVid"); if (v) { v.scrollIntoView({behavior:"smooth", block:"center"}); v.play().catch(()=>{}); } });
 if (C.whatsapp) { const w = $("#waFoot"); w.href = `https://wa.me/${C.whatsapp}`; w.hidden = false; }
