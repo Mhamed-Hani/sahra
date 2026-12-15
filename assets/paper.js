@@ -93,15 +93,6 @@ function render(){
     <ul>${p.has.map(h => `<li>${esc(h)}</li>`).join("")}</ul>${dif}
     <div class="foot"><a class="go" href="#book" data-pick="${p.id}">احجز دي</a></div></div>`; }).join("");
 
-  /* حسبة بسيطة */
-  const fp = price("full") - off(), priv = (D.extras.find(x => x[0].includes("فردية")) || [0,120])[1];
-  $("#math").innerHTML = `<h4>حسبة بسيطة قبل ما تقرر</h4><div class="eq">
-    <span>حصة خصوصي ساعة واحدة (بسعرنا إحنا)</span><b>${ar(priv)} ر.س</b>
-    <span>${c.name} كامل: ${ar(hrs)} ساعة شرح + لايف ليلة الامتحان</span><b>${ar(fp)} ر.س</b>
-    <span class="line"></span>
-    <span class="hl">يعني ساعة الشرح بتكلّفك</span><b class="hl">≈ ${ar(Math.round(fp / Math.max(hrs,1)))} ر.س</b></div>
-    <p class="note">وبتعيد أي درس براحتك لحد آخر الترم، والحصة الخصوصي بتخلص لما الساعة تخلص.</p>`;
-
   /* الدرس المجاني */
   const t = $("#trialBtn"), link = (C.trials || {})[st.c];
   if (link) { t.href = link; t.target = "_blank"; t.rel = "noopener"; t.textContent = "شوف الدرس المجاني"; t.removeAttribute("aria-disabled"); }
@@ -201,5 +192,8 @@ render();
   const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target);
     if (e.target.id === "facts") e.target.querySelectorAll("b").forEach(countUp); else e.target.classList.add("on"); }), { threshold: .35 });
   [$("#facts"), $(".idcard")].forEach(el => el && io.observe(el));
+  const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in-view"); rv.unobserve(e.target); } }), { threshold: .15 });
+  const watch = () => document.querySelectorAll("main .paper:not(.idcard):not(.rv), main .sec-t:not(.rv)").forEach(el => { el.classList.add("rv"); rv.observe(el); });
+  watch(); new MutationObserver(watch).observe($("#pkList"), { childList: true });
 })();
 }
