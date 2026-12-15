@@ -115,7 +115,7 @@ function formSum(){
   $("#sum").innerHTML = `<li><span>المادة</span><b>${esc(c.name)} · ${esc(c.en)}</b></li><li><span>الجامعة</span><b>${esc(u.name)}</b></li><li><span>الباقة</span><b>${esc(p.name)}</b></li>`
     + (o ? `<li><span>خصم كود ${esc(code)}</span><b>−${ar(o)} ر.س</b></li>` : "")
     + `<li class="tot"><span>المطلوب</span><b>${ar(pr - o)} ر.س</b></li>`;
-  $("#send").textContent = "سلّم الاستمارة";
+  $("#send").textContent = "كمّل التسجيل في الفورم";
   $("#next").hidden = true;
   $("#hint").textContent = `الخصم بيتأكد بعد مراجعة الكود. الرد ${C.replyPromise}.`;
 }
