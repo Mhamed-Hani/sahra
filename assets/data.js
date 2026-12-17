@@ -17,7 +17,7 @@ window.SAHRA = {
       // تعديل الفورم: https://docs.google.com/forms/d/1oQzOyIfANklcdYPx8zNH4edO3D3zMU4Hc9g79iCZaQM/edit
       entries: { order: "entry.1338785541", name: "entry.577602776", phone: "entry.670695923", tg: "entry.619774789", uni: "entry.1601625834", college: "entry.641944654", course: "entry.1263059443", package: "entry.770376932", code: "entry.1283726799", price: "entry.766073937", exam: "entry.530395974", note: "entry.1439598814" }
     },
-    api: "",               // لينك Apps Script (/exec) اللي بيستقبل الاستمارة من الموقع ويكتبها في الشيت. فاضي = الموقع يرجع لفورم جوجل القديم
+    api: "https://script.google.com/macros/s/AKfycbw-Ipw-X-NL9bZxSTolk1Mo8hpOsi0cC_s1vj3SKQN2RHagxvAJDDgpoqGChjFUY4t6/exec",               // لينك Apps Script (/exec) اللي بيستقبل الاستمارة من الموقع ويكتبها في الشيت. فاضي = الموقع يرجع لفورم جوجل القديم
     partnerFormUrl: "",    // لينك فورم تسجيل المناديب
     trials: { math1: "https://t.me/sahra_math/7", linear: "", business: "", math0: "" }, // لينك الدرس المجاني لكل مادة: حط لينك بوست تليجرام أول ما ينزل
     refDiscount: 10,       // خصم كود المندوب بالريال
