@@ -170,8 +170,8 @@ $("#bookForm").addEventListener("submit", e => {
     order: data.get("order"), name, phone, tg: cut(data.get("tg"), 33).replace(/^@?/, "@").replace(/^@$/, ""),
     uni: u.name, college: cut(data.get("college"), 60), course: `${c.name} (${c.en})`, package: p.name,
     code: clean(data.get("code")), price: data.get("price"), exam: (data.get("examDate") ? data.get("examDate") + " · " : "") + data.get("exam"),
-    note: cut([cut(data.get("note"), 300), C.api ? "" : "ساعات: " + cut(data.get("hours"), 20), C.api || !data.getAll("more").length ? "" : "مواد تانية: " + data.getAll("more").map(k => (D.courses[k] || {}).name).join("، "), utm ? "[المصدر: " + utm + "]" : ""].filter(Boolean).join("\n"), 400),
-    needs: cut(data.get("note"), 1000), hours: cut(data.get("hours"), 40), contact: data.get("contact") === "whatsapp" ? "whatsapp" : "telegram",
+    note: cut([cut(data.get("note"), 300), C.api ? "" : "ساعات في اليوم: " + cut(data.get("hours"), 2), C.api || !data.getAll("more").length ? "" : "مواد تانية: " + data.getAll("more").map(k => (D.courses[k] || {}).name).join("، "), utm ? "[المصدر: " + utm + "]" : ""].filter(Boolean).join("\n"), 400),
+    needs: cut(data.get("note"), 1000), hours: +data.get("hours") || "", examIso: /^\d{4}-\d{2}-\d{2}$/.test(data.get("examDate") || "") ? data.get("examDate") : "", contact: data.get("contact") === "whatsapp" ? "whatsapp" : "telegram",
     more: data.getAll("more").map(k => (D.courses[k] || {}).name).filter(Boolean).join("، "), src: utm || (ref ? "distributor" : "direct")
   };
   try { localStorage.setItem("sahra_last_order", JSON.stringify(v)); } catch(x) {}
@@ -205,7 +205,7 @@ async function sendApi(v, f, g, tgUser){
   if (file && file.size > 8 * 1024 * 1024) { err.textContent = "الملف أكبر من ٨ ميجا. ابعته بعدين على تليجرام."; return; }
   btn.disabled = true; btn.textContent = "بيتبعت...";
   try {
-    const body = Object.assign({}, v, { bot: f.bot ? f.bot.value : "" });
+    const body = Object.assign({}, v, { bot: f.bot ? f.bot.value : "", exam: v.examIso || v.exam });
     if (file) body.file = { name: file.name, type: file.type, data: await b64(file) };
     const r = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
     const j = await r.json();
