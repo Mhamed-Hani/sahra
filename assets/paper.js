@@ -230,6 +230,10 @@ addEventListener("scroll", () => { const r = book.getBoundingClientRect(); dock.
 
 render();
 
+/* عدّاد زيارات بسيط من غير كوكيز ولا بيانات شخصية: زيارة واحدة لكل جلسة، بتتسجل في تاب «الزيارات» */
+if (C.api && navigator.sendBeacon) { try { if (!sessionStorage.getItem("sahra_v")) { sessionStorage.setItem("sahra_v", "1");
+  navigator.sendBeacon(C.api, new Blob([JSON.stringify({ type: "visit", src: cleanSrc(qs.get("utm_source")) || utm || (ref ? "distributor" : "direct"), c: st.c, u: st.u, p: location.pathname.replace(/^.*\/sahra/, "") })], { type: "text/plain" })); } } catch(e){} }
+
 /* إبهار خفيف: عدّاد حي، أرقام بتعد، وكارت المدرس بيتكتب */
 (function(){
   const end = new Date(2026, 11, 20), tk = $("#tick");
