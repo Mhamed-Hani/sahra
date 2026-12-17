@@ -48,6 +48,7 @@ $("#tName").textContent = D.teacher.name; $("#tLine").textContent = D.teacher.li
 $("#facts").innerHTML = D.teacher.facts.map(([a,b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
 $("#faqList").innerHTML = D.faq.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
 $("#reply").textContent = "بيوصلك " + C.replyPromise;
+if (!C.api) { const fl = $("#fFile"); if (fl) { fl.hidden = true; const lb = document.querySelector('label[for="fFile"]'); if (lb) lb.hidden = true; } }
 /* الدروس المجانية: نفس بوستات قناة تليجرام */
 const chan = C.telegram || "sahra_math";
 $("#tgAll").href = `https://t.me/${chan}`;
@@ -134,7 +135,9 @@ function formSum(){
   $("#sum").innerHTML = `<li><span>المادة</span><b>${esc(c.name)} · ${esc(c.en)}</b></li><li><span>الجامعة</span><b>${esc(u.name)}</b></li><li><span>الباقة</span><b>${esc(p.name)}</b></li>`
     + (o ? `<li><span>خصم كود ${esc(code)}</span><b>−${ar(o)} ر.س</b></li>` : "")
     + `<li class="tot"><span>المطلوب</span><b>${ar(pr - o)} ر.س</b></li>`;
-  $("#send").textContent = "كمّل التسجيل في الفورم";
+  $("#send").textContent = C.api ? "ابعت الطلب" : "كمّل التسجيل في الفورم";
+  const cur = $("#fSubj").value, box = $("#fMore"), was = new Set([...box.querySelectorAll("input:checked")].map(x => x.value));
+  box.innerHTML = [...D.order, ...(D.soon || [])].filter(k => k !== cur && D.courses[k]).map(k => `<label class="chk"><input type="checkbox" name="more" value="${k}"${was.has(k) ? " checked" : ""}> ${esc(D.courses[k].name)}</label>`).join("");
   $("#next").hidden = true;
   $("#hint").textContent = `الخصم بيتأكد بعد مراجعة الكود. الرد ${C.replyPromise}.`;
 }
@@ -166,16 +169,20 @@ $("#bookForm").addEventListener("submit", e => {
   const v = {
     order: data.get("order"), name, phone, tg: cut(data.get("tg"), 33).replace(/^@?/, "@").replace(/^@$/, ""),
     uni: u.name, college: cut(data.get("college"), 60), course: `${c.name} (${c.en})`, package: p.name,
-    code: clean(data.get("code")), price: data.get("price"), exam: (data.get("examDate") ? data.get("examDate") + " · " : "") + data.get("exam"), note: cut(data.get("note"), 400) + (utm ? (data.get("note") ? "\n" : "") + "[المصدر: " + utm + "]" : "")
+    code: clean(data.get("code")), price: data.get("price"), exam: (data.get("examDate") ? data.get("examDate") + " · " : "") + data.get("exam"),
+    note: cut([cut(data.get("note"), 300), C.api ? "" : "ساعات: " + cut(data.get("hours"), 20), C.api || !data.getAll("more").length ? "" : "مواد تانية: " + data.getAll("more").map(k => (D.courses[k] || {}).name).join("، "), utm ? "[المصدر: " + utm + "]" : ""].filter(Boolean).join("\n"), 400),
+    needs: cut(data.get("note"), 1000), hours: cut(data.get("hours"), 40), contact: data.get("contact") === "whatsapp" ? "whatsapp" : "telegram",
+    more: data.getAll("more").map(k => (D.courses[k] || {}).name).filter(Boolean).join("، "), src: utm || (ref ? "distributor" : "direct")
   };
   try { localStorage.setItem("sahra_last_order", JSON.stringify(v)); } catch(x) {}
   const tgUser = C.contactTg || "mohamed_hani13";
   $("#oid2").textContent = v.order; const t = $("#tgMe");
-  if (C.whatsapp) { $("#payVia").textContent = "واتساب"; t.href = wa(`إيصال التحويل لطلب رقم ${v.order}`); t.textContent = "+" + C.whatsapp; }
-  else { t.href = `https://t.me/${tgUser}`; t.textContent = "@" + tgUser; }
+  t.href = `https://t.me/${tgUser}`; t.textContent = "@" + tgUser;
+  $("#waAlt").innerHTML = C.whatsapp ? ` (أو واتساب <a href="${wa(`إيصال التحويل لطلب رقم ${v.order}`)}" target="_blank" rel="noopener" dir="ltr">+${esc(C.whatsapp)}</a>)` : "";
   const U = C.upload || {}, up = $("#upForm");
   if (U.url) { up.href = `${U.url}?usp=pp_url&${U.order}=${encodeURIComponent(v.order)}`; up.hidden = false; } else up.hidden = true;
   const g = $("#gform");
+  if (C.api) { sendApi(v, f, g, tgUser); return; }
   if (F.url) {
     const q = new URLSearchParams({ usp: "pp_url" });
     for (const k in E) if (v[k]) q.set(E[k], v[k]);
@@ -190,6 +197,30 @@ $("#bookForm").addEventListener("submit", e => {
   $("#next").hidden = false; $("#send").textContent = "اتجهّز طلبك ✓";
   $("#next").scrollIntoView({ behavior: "smooth", block: "center" });
 });
+
+/* الإرسال لسيرفر سهرة (Apps Script) بدل فورم جوجل */
+const b64 = file => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(file); });
+async function sendApi(v, f, g, tgUser){
+  const err = $("#err"), btn = $("#send"), file = f.file && f.file.files[0];
+  if (file && file.size > 8 * 1024 * 1024) { err.textContent = "الملف أكبر من ٨ ميجا. ابعته بعدين على تليجرام."; return; }
+  btn.disabled = true; btn.textContent = "بيتبعت...";
+  try {
+    const body = Object.assign({}, v, { bot: f.bot ? f.bot.value : "" });
+    if (file) body.file = { name: file.name, type: file.type, data: await b64(file) };
+    const r = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.err || "x");
+    try { localStorage.removeItem("sahra_last_order"); } catch(x) {}
+    $("#nextTxt").innerHTML = `<b>وصلنا طلبك ✓ رقم ${esc(v.order)}</b><br>محمد هيكلمك على ${v.contact === "whatsapp" ? "واتساب" : "تليجرام"} ${esc(C.replyPromise)}، بخطة مذاكرة على قد وقتك وبيانات التحويل البنكي.`;
+    g.href = `https://t.me/${tgUser}`; g.textContent = "عايز أسرع؟ كلّمنا على تليجرام";
+    $("#upForm").hidden = true; const ph = $("#payHint"); ph.innerHTML = ph.innerHTML.replace(/، أو ارفعه من هنا:$/, ".");
+    $("#next").hidden = false; btn.textContent = "اتبعت ✓";
+    $("#next").scrollIntoView({ behavior: "smooth", block: "center" });
+  } catch (x) {
+    btn.disabled = false; btn.textContent = "ابعت الطلب";
+    err.textContent = "حصلت مشكلة في الإرسال. جرّب تاني، أو ابعتلنا رقم الطلب " + v.order + " على تليجرام @" + tgUser + ".";
+  }
+}
 
 /* الشريط السفلي على الموبايل يظهر بعد أول شاشة */
 const dock = $("#dock"), book = $("#book");
