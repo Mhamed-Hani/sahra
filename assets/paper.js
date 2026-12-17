@@ -231,8 +231,8 @@ addEventListener("scroll", () => { const r = book.getBoundingClientRect(); dock.
 render();
 
 /* عدّاد زيارات بسيط من غير كوكيز ولا بيانات شخصية: زيارة واحدة لكل جلسة، بتتسجل في تاب «الزيارات» */
-if (C.api && navigator.sendBeacon) { try { if (!sessionStorage.getItem("sahra_v")) { sessionStorage.setItem("sahra_v", "1");
-  navigator.sendBeacon(C.api, new Blob([JSON.stringify({ type: "visit", src: cleanSrc(qs.get("utm_source")) || utm || (ref ? "distributor" : "direct"), c: st.c, u: st.u, p: location.pathname.replace(/^.*\/sahra/, "") })], { type: "text/plain" })); } } catch(e){} }
+if (C.api && window.fetch) { try { if (!sessionStorage.getItem("sahra_v")) { sessionStorage.setItem("sahra_v", "1");
+  fetch(C.api, { method: "POST", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "visit", src: cleanSrc(qs.get("utm_source")) || utm || (ref ? "distributor" : "direct"), c: st.c, u: st.u, p: location.pathname.replace(/^.*\/sahra/, "") }) }).catch(() => {}); } } catch(e){} }
 
 /* إبهار خفيف: عدّاد حي، أرقام بتعد، وكارت المدرس بيتكتب */
 (function(){
