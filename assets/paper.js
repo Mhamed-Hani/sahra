@@ -11,6 +11,10 @@ function saveRef(code){ try { localStorage.setItem("sahra_ref", JSON.stringify({
 let ref = readRef();
 const incoming = clean(qs.get("src") || qs.get("ref"));
 if (incoming && !ref) { ref = incoming; saveRef(ref); }
+/* مصدر الزيارة (utm_source): للإحصاء بس، ملوش أي علاقة بكود المندوب أو الخصم. أول مصدر بيتحفظ ٣٠ يوم */
+const cleanSrc = s => (s || "").toLowerCase().replace(/[^a-z0-9_.-]/g, "").slice(0, 30);
+let utm = ""; try { const u = JSON.parse(localStorage.getItem("sahra_utm") || "null"); if (u && u.exp > Date.now()) utm = u.s; } catch(e){}
+{ const inU = cleanSrc(qs.get("utm_source")); if (inU && !utm) { utm = inU; try { localStorage.setItem("sahra_utm", JSON.stringify({ s: utm, exp: Date.now() + 30 * 864e5 })); } catch(e){} } }
 
 const st = {
   u: D.unis.some(x => x.id === qs.get("u")) ? qs.get("u") : "taibah",
@@ -47,7 +51,10 @@ $("#reply").textContent = "بيوصلك " + C.replyPromise;
 /* الدروس المجانية: نفس بوستات قناة تليجرام */
 const chan = C.telegram || "sahra_math";
 $("#tgAll").href = `https://t.me/${chan}`;
-$("#freeList").innerHTML = (C.freeLessons || []).map((l, i) => {
+const freeOk = (C.freeLessons || []).filter(l => l.tg || l.local);
+document.querySelectorAll(".freeN").forEach(el => el.textContent = ar(freeOk.length));
+{ const cs = [...new Set(freeOk.map(l => (D.courses[l.c] || {}).name).filter(Boolean))]; const fs = $("#freeSubj"); if (fs && cs.length) fs.textContent = "من " + (cs.length > 1 ? cs.slice(0, -1).join("، ") + " و" + cs[cs.length - 1] : cs[0]); }
+$("#freeList").innerHTML = freeOk.map((l, i) => {
   const cn = (D.courses[l.c] || {}).name || "";
   const play = l.local ? `<a class="free" href="#taste" data-play="1">شغّله هنا</a>` : "";
   return `<div class="fl-c"><span class="fl-n">${ar(i + 1)}</span><div><b>${esc(l.t)}</b><span>${esc(cn)}</span></div>`
@@ -108,7 +115,7 @@ function render(){
   const t = $("#trialBtn"), link = (C.trials || {})[st.c];
   if (st.c === "math1" && $("#freeVid")) { t.href = "#taste"; t.removeAttribute("target"); t.textContent = "شغّل الدرس المجاني"; t.onclick = e => { e.preventDefault(); const v = $("#freeVid"); v.scrollIntoView({behavior:"smooth", block:"center"}); v.play().catch(()=>{}); }; t.removeAttribute("aria-disabled"); }
   else if (link) { t.onclick = null; t.href = link; t.target = "_blank"; t.rel = "noopener"; t.textContent = "شوف الدرس المجاني"; t.removeAttribute("aria-disabled"); }
-  else if ((C.freeLessons || []).some(l => l.c === st.c)) { t.href = "#freeList"; t.removeAttribute("target"); t.textContent = "شوف الدرس المجاني"; t.onclick = e => { e.preventDefault(); const f = $("#freeList"); if (f) f.scrollIntoView({behavior:"smooth", block:"center"}); }; t.removeAttribute("aria-disabled"); }
+  else if (freeOk.some(l => l.c === st.c)) { t.href = "#freeList"; t.removeAttribute("target"); t.textContent = "شوف الدرس المجاني"; t.onclick = e => { e.preventDefault(); const f = $("#freeList"); if (f) f.scrollIntoView({behavior:"smooth", block:"center"}); }; t.removeAttribute("aria-disabled"); }
   else if (C.whatsapp) { t.onclick = null; t.href = wa(`السلام عليكم، أبغى الدرس المجاني لمادة ${c.name} (${uni().short})`); t.target = "_blank"; t.textContent = "اطلب الدرس المجاني"; t.removeAttribute("aria-disabled"); }
   else if (C.contactTg) { t.href = `https://t.me/${C.contactTg}`; t.target = "_blank"; t.rel = "noopener"; t.textContent = "اطلب الدرس المجاني على تليجرام"; t.removeAttribute("aria-disabled"); }
   else { t.href = "#taste"; t.setAttribute("aria-disabled", "true"); t.textContent = "الدرس المجاني بينزل هنا قريب"; }
@@ -159,7 +166,7 @@ $("#bookForm").addEventListener("submit", e => {
   const v = {
     order: data.get("order"), name, phone, tg: cut(data.get("tg"), 33).replace(/^@?/, "@").replace(/^@$/, ""),
     uni: u.name, college: cut(data.get("college"), 60), course: `${c.name} (${c.en})`, package: p.name,
-    code: clean(data.get("code")), price: data.get("price"), exam: (data.get("examDate") ? data.get("examDate") + " · " : "") + data.get("exam"), note: cut(data.get("note"), 400)
+    code: clean(data.get("code")), price: data.get("price"), exam: (data.get("examDate") ? data.get("examDate") + " · " : "") + data.get("exam"), note: cut(data.get("note"), 400) + (utm ? (data.get("note") ? "\n" : "") + "[المصدر: " + utm + "]" : "")
   };
   try { localStorage.setItem("sahra_last_order", JSON.stringify(v)); } catch(x) {}
   const tgUser = C.contactTg || "mohamed_hani13";
