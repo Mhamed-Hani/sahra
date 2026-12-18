@@ -73,7 +73,7 @@ function render(){
   if (st.auto) st.pkg = d <= 3 ? "final" : "full";
   const ready = chs.filter(ch => ch.status === "ready");
   const all = ready.reduce((s,ch) => s + ch.m, 0), fin = ready.filter(ch => ch.final).reduce((s,ch) => s + ch.m, 0);
-  const hrs = Math.round(all / 30) / 2;
+  const hrs = Math.floor(all / 30) / 2; // تقريب لتحت: منكتبش ساعات أكتر من الموجود
   $("#title").textContent = `اختبار نهائي · ${c.name}`;
   $("#cHours").textContent = ar(hrs);
   const per = Math.ceil((st.pkg === "final" ? fin : all) / d);
