@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سهرة</title>
+<title>سهرة · شرح رياضيات الجامعة لطلاب السعودية</title>
 <meta name="claude:search" content="موقع سهرة لبيع كورسات رياضيات جامعية مسجّلة لطلاب الجامعات السعودية، متصمم كله على شكل ورقة امتحان على مكتب كحلي تحت نور لمبة. الطالب يملا خانات جامعته ومادته وموعد امتحانه، يشوف المنهج والدروس المجانية والباقات المتعلّمة بالقلم الأحمر، ويحجز من استمارة على شكل ورقة. يشبه صفحة هبوط لكورس أونلاين.">
-<meta name="description" content="شرح رياضيات مسجّل لطلاب الجامعات السعودية: ماث ١، جبر خطي، رياضيات الأعمال، ماث ٠. خطة مذاكرة على قد الأيام اللي فاضلة على امتحانك.">
+<meta name="description" content="شرح رياضيات مسجّل لطلاب الجامعات السعودية: ماث ١، جبر خطي، ماث ٠. ٣ دروس كاملة ببلاش، وخطة مذاكرة على قد الأيام اللي فاضلة على امتحانك.">
 <meta name="theme-color" content="#0E1631">
-<meta property="og:title" content="سهرة · ذاكر ماث في ليلة">
+<meta property="og:title" content="سهرة · شرح رياضيات الجامعة">
+<meta property="og:description" content="شوف ٣ دروس كاملة ببلاش، واطلب خطة مذاكرة على قد الأيام اللي فاضلة على امتحانك.">
 <meta property="og:image" content="https://mhamed-hani.github.io/sahra/img/og.jpg">
 <meta property="og:url" content="https://mhamed-hani.github.io/sahra/">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -29,10 +30,11 @@
         <h1>امتحانك قرّب. خلّي الورقة دي تتحل قبله.</h1>
         <p class="lead">املا الخانات اللي في الورقة، وهنقولك تذاكر إيه وفي كام ليلة، والباقة اللي تناسبك.</p>
         <div class="count">
-          <div><b id="cDays">٦</b><span id="cDaysL">أيام على ٢٠ ديسمبر</span><i class="tick" id="tick"></i></div>
+          <div><b class="freeN">٣</b><span>دروس كاملة ببلاش</span></div>
           <div><b id="cHours">١٤.٥</b><span>ساعة شرح جاهزة</span></div>
           <div><b id="cOff">١٠</b><span>ر.س خصم بكود المندوب</span></div>
         </div>
+        <p class="refbar" id="soonbar"></p>
         <p class="refbar" id="refbar">كود المندوب <b id="refcode"></b> اتسجّل، وخصم <b id="refoff"></b> ر.س هيتخصم من حجزك.</p>
       </div>
 
@@ -41,7 +43,7 @@
         <div class="head">
           <div>
             <h2 id="title">اختبار نهائي · ماث ١</h2>
-            <p>الزمن: ليلة واحدة · عدد الأسئلة: ٢ · الإجابة بالقلم الأحمر</p>
+            <p>الزمن: <span id="pTime">ليلة واحدة</span> · عدد الأسئلة: ٢ · الإجابة بالقلم الأحمر</p>
           </div>
           <div class="grade" aria-live="polite">
             <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M52 6C22 4 5 26 7 52c2 27 26 43 50 40 25-3 38-24 36-46C91 22 72 6 44 9"/></svg>
@@ -131,8 +133,8 @@
         <p class="sec-s">املاها في دقيقتين: قولنا امتحانك إمتى، وعندك كام ساعة، ومحتاج تذاكر إيه. بنكلمك على الخاص بخطة مذاكرة على قد وقتك، وبعد التحويل يوصلك لينك القناة.</p>
         <ul class="list">
           <li><span class="k">١</span><div><b>املا الاستمارة</b><span>بياناتك، وامتحانك إمتى، ووقتك، والباقة.</span></div></li>
-          <li><span class="k">٢</span><div><b>خطتك وبيانات التحويل على الخاص</b><span>الدفع تحويل بنكي (الراجحي أو الإنماء). محمد بيبعتلك بيانات التحويل بنفسه على تليجرام أو واتساب، وإنت بتبعت الإيصال مع رقم الطلب.</span></div></li>
-          <li><span class="k">٣</span><div><b>ادخل القناة وذاكر</b><span>لينك تليجرام خاص فيه كل الدروس بالترتيب، <span id="reply"></span>.</span></div></li>
+          <li><span class="k">٢</span><div><b>نكلمك بخطتك وبيانات التحويل</b><span>الدفع تحويل بنكي (الراجحي أو الإنماء). محمد بيبعتلك بيانات التحويل بنفسه على تليجرام أو واتساب، وإنت بتبعت الإيصال مع رقم الطلب.</span></div></li>
+          <li><span class="k">٣</span><div><b>ادخل القناة وذاكر</b><span>بعد ما نراجع الإيصال، بيوصلك لينك قناة تليجرام الخاصة وفيها دروس باقتك بالترتيب.</span></div></li>
         </ul>
       </div>
       <form class="paper tilt form" id="bookForm" name="booking" novalidate>
@@ -141,7 +143,7 @@
         <div class="row">
           <div><label for="fName">الاسم</label><input id="fName" name="name" required maxlength="60" autocomplete="name" placeholder="اسمك"></div>
           <div><label for="fPhone">رقم الجوال (واتساب)</label><input id="fPhone" name="phone" required inputmode="tel" autocomplete="tel" dir="ltr" placeholder="05xxxxxxxx" maxlength="16"></div>
-          <div><label for="fTg">يوزر تليجرام (أسرع طريقة نكلمك بيها)</label><input id="fTg" name="tg" dir="ltr" autocomplete="off" maxlength="33" placeholder="@username (عشان نضيفك)"></div>
+          <div><label for="fTg">يوزر تليجرام (أسرع. لو مش عندك هنكلمك واتساب)</label><input id="fTg" name="tg" dir="ltr" autocomplete="off" maxlength="33" placeholder="@username"></div>
           <div><label for="fUni">الجامعة</label><select id="fUni" name="uni"></select></div>
           <div><label for="fCollege">الكلية / التخصص</label><input id="fCollege" name="college" maxlength="60" placeholder="مثلًا: إدارة أعمال · سنة تحضيرية"></div>
           <div><label for="fSubj">المقرر</label><select id="fSubj" name="course"></select></div>
@@ -149,7 +151,7 @@
           <div><label for="fCode">كود المندوب (لو معاك)</label><input id="fCode" name="code" dir="ltr" autocomplete="off" maxlength="16" placeholder="اختياري"></div>
         </div>
         <label for="fExamDate">تاريخ امتحان المادة بالظبط <small>(عشان نحطك في لايف ليلة امتحانك)</small></label>
-        <input id="fExamDate" name="examDate" type="date" min="2026-12-01" max="2027-02-28">
+        <input id="fExamDate" name="examDate" type="date">
         <div class="row">
           <div><label for="fHours">تقدر تذاكر كام ساعة في اليوم؟</label><select id="fHours" name="hours"><option value="1">ساعة أو أقل</option><option value="2" selected>ساعتين</option><option value="3">٣ ساعات</option><option value="4">٤ ساعات</option><option value="5">٥ ساعات أو أكتر</option></select></div>
           <div><label for="fContact">نكلمك على</label><select id="fContact" name="contact"><option value="telegram">تليجرام</option><option value="whatsapp">واتساب</option></select></div>

@@ -20,34 +20,35 @@ const st = {
   u: D.unis.some(x => x.id === qs.get("u")) ? qs.get("u") : "taibah",
   c: D.order.includes(qs.get("c")) ? qs.get("c") : "math1",
   d: [1,2,3,6,14].includes(+qs.get("d")) ? +qs.get("d") : 6,
-  pkg: null, auto: true
+  pkg: null, auto: true,
+  uSet: D.unis.some(x => x.id === qs.get("u"))  // الطالب اختار جامعته فعلًا؟ من غير كده منسجّلش "طيبة" على إنها جامعته
 };
 const uni = () => D.unis.find(x => x.id === st.u), course = () => D.courses[st.c];
 const pkg = () => D.packages.find(x => x.id === st.pkg);
 const off = () => ref ? C.refDiscount : 0;
+const has = p => (course().has || {})[p.id] || p.has;
 const price = id => course().prices[id];
 const wa = t => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t)}`;
 const letters = ["أ","ب","ج"];
 const ring = "M18 30C10 8 120 2 300 6c160 3 260 6 262 24 2 20-150 26-300 24C120 52 20 50 14 34";
 const dayTxt = d => ({1:"بكرة",2:"بعد يومين",3:"بعد ٣ أيام",6:"بعد أسبوع تقريبًا",14:"بعد أكتر من أسبوع"})[d];
 
-function hm(m){ const h = Math.floor(m/60), half = m%60 >= 20; const H = h===0?"":h===1?"ساعة":h===2?"ساعتين":`${ar(h)} ساعات`; return half ? (H ? H+" ونص" : "نص ساعة") : (H||"ساعة"); }
+/* لأقرب نص ساعة، وأقل من كده بالدقايق */
+function hm(m){ if (m < 25) { const k = Math.max(5, Math.round(m / 5) * 5); return `${ar(k)} ${k > 10 ? "دقيقة" : "دقايق"}`; } const q = Math.round(m/30), h = Math.floor(q/2), half = q % 2 === 1; const H = h===0?"":h===1?"ساعة":h===2?"ساعتين":`${ar(h)} ساعات`; return half ? (H ? H+" ونص" : "نص ساعة") : (H||"ساعة"); }
 function chapters(){ const g = uni().g; return course().chapters.filter(ch => !ch.only || ch.only === g); }
 
 /* ثابت */
 const sel = (el, items) => el.innerHTML = items.map(([v,t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
-sel($("#uni"), D.unis.map(u => [u.id, u.name])); sel($("#fUni"), D.unis.map(u => [u.id, u.name]));
+sel($("#uni"), D.unis.map(u => [u.id, u.name])); sel($("#fUni"), [["", "اختار جامعتك"], ...D.unis.map(u => [u.id, u.name])]);
 sel($("#subj"), D.order.map(k => [k, D.courses[k].name])); sel($("#fSubj"), D.order.map(k => [k, D.courses[k].name]));
 sel($("#fPkg"), D.packages.map(p => [p.id, p.name]));
-const today = new Date(); today.setHours(0,0,0,0);
-const left = Math.max(0, Math.round((new Date(2026, 11, 20) - today) / 864e5));
-$("#cDays").textContent = ar(left); $("#cDaysL").textContent = left === 1 ? "يوم على ٢٠ ديسمبر" : "أيام على ٢٠ ديسمبر";
+/* تاريخ الامتحان: من النهارده لحد ٦ شهور */
+{ const iso = n => { const d = new Date(Date.now() + n * 864e5); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }; $("#fExamDate").min = iso(0); $("#fExamDate").max = iso(180); }
 $("#cOff").textContent = ar(C.refDiscount);
 $("#sign").textContent = D.teacher.name;
 $("#tName").textContent = D.teacher.name; $("#tLine").textContent = D.teacher.line;
 $("#facts").innerHTML = D.teacher.facts.map(([a,b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
 $("#faqList").innerHTML = D.faq.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
-$("#reply").textContent = "بيوصلك " + C.replyPromise;
 if (!C.api) { const fl = $("#fFile"); if (fl) { fl.hidden = true; const lb = document.querySelector('label[for="fFile"]'); if (lb) lb.hidden = true; } }
 /* الدروس المجانية: نفس بوستات قناة تليجرام */
 const chan = C.telegram || "sahra_math";
@@ -68,6 +69,8 @@ if (ref) { $("#refcode").textContent = ref; $("#refoff").textContent = ar(C.refD
 const order = (() => { const d = new Date(), p = n => String(n).padStart(2,"0"); return `SH-${p(d.getMonth()+1)}${p(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`; })();
 $("#oid").textContent = order; $("#fOrder").value = order;
 
+{ const s = qs.get("c"); if ((D.soon || []).includes(s)) { const b = $("#soonbar"); b.textContent = `${D.courses[s].name} لسه بتنزل قريب. علّم عليها في الاستمارة تحت وهنبلغك أول ما تجهز. اللي قدامك دلوقتي ${course().name}.`; b.classList.add("on"); } }
+
 function render(){
   const c = course(), d = st.d, chs = chapters();
   if (st.auto) st.pkg = d <= 3 ? "final" : "full";
@@ -77,24 +80,25 @@ function render(){
   $("#title").textContent = `اختبار نهائي · ${c.name}`;
   $("#cHours").textContent = ar(hrs);
   const per = Math.ceil((st.pkg === "final" ? fin : all) / d);
-  const nights = d === 1 ? "ليلة واحدة" : d === 2 ? "ليلتين" : `${ar(d)} ليالي`;
+  const nights = d === 1 ? "ليلة واحدة" : d === 2 ? "ليلتين" : `${ar(d)} ${d > 10 ? "ليلة" : "ليالي"}`;
   $("#a1").textContent = st.pkg === "final"
-    ? `أيوه. ركّز على بنوك الأسئلة ومراجعة الفاينل: ${hm(per)} كل ليلة.`
-    : per > 360 ? `صعب تلحق الكل في ${nights}. خد باقة الفاينل وركّز على البنوك.`
-    : `أيوه. ${ar(hrs)} ساعة متقسّمة على ${nights}: ${hm(per)} كل ليلة.`;
+    ? `أيوه. ركّز على ${course().has ? "حل الامتحانات" : "بنوك الأسئلة ومراجعة الفاينل"}: ${hm(per)} فيديو كل ليلة، وسيب وقت للحل.`
+    : per > 240 ? `صعب تلحق الكل في ${nights}. خد باقة الفاينل وركّز على حل الامتحانات.`
+    : `أيوه. ${ar(hrs)} ساعة متقسّمة على ${nights}: ${hm(per)} فيديو كل ليلة، وسيب وقت للحل.`;
+  $("#pTime").textContent = nights;
   $("#opts").innerHTML = D.packages.map((p,i) => { const pr = price(p.id), o = off();
     return `<li><button type="button" data-id="${p.id}" aria-pressed="${p.id === st.pkg}">
     <span class="l">${letters[i]}</span><span class="n">${esc(p.name)}<small>${esc(p.note)}</small></span>
     <span class="p">${o ? `<s>${ar(pr)}</s>` : ""}${ar(pr - o)} <small>ر.س</small></span>
     <svg viewBox="0 0 580 60" preserveAspectRatio="none" aria-hidden="true"><path d="${ring}"/></svg>
     ${p.id === st.pkg && st.auto ? '<span class="tip">الأنسب ليك</span>' : ""}</button></li>`; }).join("");
-  $("#inc").innerHTML = `<ul>${pkg().has.map(h => `<li>${esc(h)}</li>`).join("")}</ul>`;
+  $("#inc").innerHTML = `<ul>${has(pkg()).map(h => `<li>${esc(h)}</li>`).join("")}</ul>`;
   $("#gNum").textContent = ar(price(st.pkg) - off());
   $("#goTop").textContent = `سلّم الورقة واحجز ${pkg().name}`;
 
   /* المنهج */
   const max = Math.max(...chs.map(ch => ch.m), 1);
-  $("#sylSub").textContent = `${c.name} (${c.en}) لطلاب ${uni().name}. ${c.tag}.` + ((D.soon||[]).length ? ` (نازل قريب: ${(D.soon||[]).map(k => D.courses[k].name).join("، ")})` : "");
+  $("#sylSub").textContent = `${c.name} (${c.en})${st.uSet ? ` لطلاب ${uni().name}` : ""}. ${c.tag}.` + ((D.soon||[]).length ? ` (نازل قريب: ${(D.soon||[]).map(k => D.courses[k].name).join("، ")})` : "");
   $("#sylList").innerHTML = chs.map((ch,i) => `<div class="ch${ch.final ? " fin" : ""}">
     <span class="num">${ar(i+1)}</span>
     <div><h4>${esc(ch.t)}</h4><p>${ch.l.map(esc).join(" · ")}</p></div>
@@ -109,7 +113,7 @@ function render(){
     return `<div class="paper ${i % 2 ? "tilt2" : "tilt"}${p.id === st.pkg ? " reco" : ""}">${p.id === st.pkg ? '<span class="rec">اختيارك</span>' : ""}
     <h4>${letters[i]}) ${esc(p.name)}</h4><p style="margin:0;color:var(--muted)">${esc(p.note)}</p>
     <div class="pr">${ar(pr - o)} <small>ر.س${o ? ` بدل ${ar(pr)}` : ""}</small></div>
-    <ul>${p.has.map(h => `<li>${esc(h)}</li>`).join("")}</ul>${dif}
+    <ul>${has(p).map(h => `<li>${esc(h)}</li>`).join("")}</ul>${dif}
     <div class="foot"><a class="go" href="#book" data-pick="${p.id}">احجز دي</a></div></div>`; }).join("");
 
   /* الدرس المجاني */
@@ -122,22 +126,22 @@ function render(){
   else { t.href = "#taste"; t.setAttribute("aria-disabled", "true"); t.textContent = "الدرس المجاني بينزل هنا قريب"; }
 
   /* الاستمارة */
-  $("#fUni").value = st.u; $("#fSubj").value = st.c; $("#fPkg").value = st.pkg; $("#fExam").value = dayTxt(d);
+  if (st.uSet) $("#fUni").value = st.u; $("#fSubj").value = st.c; $("#fPkg").value = st.pkg; $("#fExam").value = dayTxt(d);
   formSum();
   $("#dPkg").textContent = pkg().name; $("#dPr").textContent = `${ar(price(st.pkg) - off())} ر.س`;
-  try { history.replaceState(null, "", `?u=${st.u}&c=${st.c}${d !== 6 ? "&d=" + d : ""}${location.hash}`); } catch(e){}
+  try { history.replaceState(null, "", `?${st.uSet ? `u=${st.u}&` : ""}c=${st.c}${d !== 6 ? "&d=" + d : ""}${location.hash}`); } catch(e){}
 }
 
 function formSum(){
   const c = D.courses[$("#fSubj").value], u = D.unis.find(x => x.id === $("#fUni").value), p = D.packages.find(x => x.id === $("#fPkg").value);
   const code = clean($("#fCode").value), o = code ? C.refDiscount : 0, pr = c.prices[p.id];
   $("#fPrice").value = pr - o;
-  $("#sum").innerHTML = `<li><span>المادة</span><b>${esc(c.name)} · ${esc(c.en)}</b></li><li><span>الجامعة</span><b>${esc(u.name)}</b></li><li><span>الباقة</span><b>${esc(p.name)}</b></li>`
+  $("#sum").innerHTML = `<li><span>المادة</span><b>${esc(c.name)} · ${esc(c.en)}</b></li><li><span>الجامعة</span><b>${esc(u ? u.name : "لسه مختارتش")}</b></li><li><span>الباقة</span><b>${esc(p.name)}</b></li>`
     + (o ? `<li><span>خصم كود ${esc(code)}</span><b>−${ar(o)} ر.س</b></li>` : "")
     + `<li class="tot"><span>المطلوب</span><b>${ar(pr - o)} ر.س</b></li>`;
   $("#send").textContent = C.api ? "ابعت الطلب" : "كمّل التسجيل في الفورم";
   const cur = $("#fSubj").value, box = $("#fMore"), was = new Set([...box.querySelectorAll("input:checked")].map(x => x.value));
-  box.innerHTML = [...D.order, ...(D.soon || [])].filter(k => k !== cur && D.courses[k]).map(k => `<label class="chk"><input type="checkbox" name="more" value="${k}"${was.has(k) ? " checked" : ""}> ${esc(D.courses[k].name)}</label>`).join("");
+  box.innerHTML = [...D.order, ...(D.soon || [])].filter(k => k !== cur && D.courses[k]).map(k => `<label class="chk"><input type="checkbox" name="more" value="${k}"${was.has(k) ? " checked" : ""}> ${esc(D.courses[k].name)}${(D.soon || []).includes(k) ? " (قريب)" : ""}</label>`).join("");
   $("#next").hidden = true;
   $("#hint").textContent = `الخصم بيتأكد بعد مراجعة الكود. الرد ${C.replyPromise}.`;
 }
@@ -145,7 +149,7 @@ function formSum(){
 $("#opts").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.pkg = b.dataset.id; st.auto = false; render(); });
 $("#pkList").addEventListener("click", e => { const a = e.target.closest("[data-pick]"); if (!a) return; st.pkg = a.dataset.pick; st.auto = false; render(); });
 $("#uni").value = st.u; $("#subj").value = st.c; $("#days").value = String(st.d);
-$("#uni").onchange = e => { st.u = e.target.value; render(); };
+$("#uni").onchange = e => { st.u = e.target.value; st.uSet = true; render(); };
 $("#subj").onchange = e => { st.c = e.target.value; render(); };
 $("#days").onchange = e => { st.d = +e.target.value; st.auto = true; render(); };
 ["#fUni","#fSubj","#fPkg"].forEach(s => $(s).addEventListener("change", formSum));
@@ -164,6 +168,7 @@ $("#bookForm").addEventListener("submit", e => {
   if (data.get("bot")) return;
   const name = cut(data.get("name"), 60), phone = cut(data.get("phone"), 16);
   if (name.length < 2) { err.textContent = "اكتب اسمك."; $("#fName").focus(); return; }
+  if (!data.get("uni")) { err.textContent = "اختار جامعتك."; $("#fUni").focus(); return; }
   if (!phoneOk(phone)) { err.textContent = "اكتب رقم جوال صحيح، مثلًا 05xxxxxxxx."; $("#fPhone").focus(); return; }
   const c = D.courses[data.get("course")], u = D.unis.find(x => x.id === data.get("uni")), p = D.packages.find(x => x.id === data.get("package"));
   const v = {
@@ -171,7 +176,7 @@ $("#bookForm").addEventListener("submit", e => {
     uni: u.name, college: cut(data.get("college"), 60), course: `${c.name} (${c.en})`, package: p.name,
     code: clean(data.get("code")), price: data.get("price"), exam: (data.get("examDate") ? data.get("examDate") + " · " : "") + data.get("exam"),
     note: cut([cut(data.get("note"), 300), C.api ? "" : "ساعات في اليوم: " + cut(data.get("hours"), 2), C.api || !data.getAll("more").length ? "" : "مواد تانية: " + data.getAll("more").map(k => (D.courses[k] || {}).name).join("، "), utm ? "[المصدر: " + utm + "]" : ""].filter(Boolean).join("\n"), 400),
-    needs: cut(data.get("note"), 1000), hours: +data.get("hours") || "", examIso: /^\d{4}-\d{2}-\d{2}$/.test(data.get("examDate") || "") ? data.get("examDate") : "", contact: data.get("contact") === "whatsapp" ? "whatsapp" : "telegram",
+    needs: cut(data.get("note"), 1000), hours: +data.get("hours") || "", examIso: /^\d{4}-\d{2}-\d{2}$/.test(data.get("examDate") || "") ? data.get("examDate") : "", contact: data.get("contact") === "whatsapp" || !cut(data.get("tg"), 33).replace(/^@/, "") ? "whatsapp" : "telegram",
     more: data.getAll("more").map(k => (D.courses[k] || {}).name).filter(Boolean).join("، "), src: utm || (ref ? "distributor" : "direct")
   };
   try { localStorage.setItem("sahra_last_order", JSON.stringify(v)); } catch(x) {}
@@ -232,15 +237,10 @@ render();
 
 /* عدّاد زيارات بسيط من غير كوكيز ولا بيانات شخصية: زيارة واحدة لكل جلسة، بتتسجل في تاب «الزيارات» */
 if (C.api && window.fetch) { try { if (!sessionStorage.getItem("sahra_v")) { sessionStorage.setItem("sahra_v", "1");
-  fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "visit", src: cleanSrc(qs.get("utm_source")) || utm || (ref ? "distributor" : "direct"), c: st.c, u: st.u, p: location.pathname.replace(/^.*\/sahra/, "") }) }).catch(() => {}); } } catch(e){} }
+  fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ type: "visit", src: cleanSrc(qs.get("utm_source")) || utm || (ref ? "distributor" : "direct"), c: st.c, u: st.uSet ? st.u : "", p: location.pathname.replace(/^.*\/sahra/, "") }) }).catch(() => {}); } } catch(e){} }
 
-/* إبهار خفيف: عدّاد حي، أرقام بتعد، وكارت المدرس بيتكتب */
+/* إبهار خفيف: أرقام بتعد، وكارت المدرس بيتكتب */
 (function(){
-  const end = new Date(2026, 11, 20), tk = $("#tick");
-  const tickF = () => { const ms = end - Date.now(); if (ms <= 0 || !tk) { if (tk) tk.textContent = ""; return; }
-    const h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60, p = n => ar(String(n).padStart(2,"0"));
-    tk.textContent = `و ${p(h)}:${p(m)}:${p(s)}`; };
-  tickF(); setInterval(tickF, 1000);
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const countUp = el => { const raw = el.textContent, n = +raw.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\d]/g, ""); if (!n || calm) return;
     const pre = raw.startsWith("+") ? "+" : "", t0 = performance.now();
