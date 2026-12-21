@@ -21,8 +21,20 @@ const st = {
   c: D.order.includes(qs.get("c")) ? qs.get("c") : "math1",
   d: [1,2,3,6,14].includes(+qs.get("d")) ? +qs.get("d") : 6,
   pkg: null, auto: true,
-  uSet: D.unis.some(x => x.id === qs.get("u"))  // الطالب اختار جامعته فعلًا؟ من غير كده منسجّلش "طيبة" على إنها جامعته
+  uSet: true  // سهرة لطلاب طيبة بس (٢١ ديسمبر)
 };
+/* الميتنجات بالساعة: السعر الأصلي، وسعر العرض لو شغال */
+const M = C.meetings || { private: { full: 60 }, group: { full: 40, max: 6 } };
+const rate = k => M.offerOn ? M[k].offer : M[k].full;
+const SVC = [
+  ["recorded", "شرح مسجّل جاهز (باقة)"],
+  ["private", "ميتنج خاص لوحدك (بالساعة)"],
+  ["custom", "نسجّلك الجزء اللي عليك شرح"],
+  ["group", `ميتنج جماعي (${ar(M.group.max || 6)} بحد أقصى · بالساعة)`]
+];
+const svcName = k => (SVC.find(x => x[0] === k) || SVC[0])[1];
+const cl = k => { const c = D.courses[k]; return c ? `${c.name}${c.code ? " · " + c.code : ""}` : "مقرر تاني (اكتبه في المنهج)"; };
+const allCourses = [...D.order, ...(D.soon || []), "other"];
 const uni = () => D.unis.find(x => x.id === st.u), course = () => D.courses[st.c];
 const pkg = () => D.packages.find(x => x.id === st.pkg);
 const off = () => ref ? C.refDiscount : 0;
@@ -40,11 +52,32 @@ function chapters(){ const g = uni().g; return course().chapters.filter(ch => !c
 /* ثابت */
 const sel = (el, items) => el.innerHTML = items.map(([v,t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
 sel($("#uni"), D.unis.map(u => [u.id, u.name])); sel($("#fUni"), [["", "اختار جامعتك"], ...D.unis.map(u => [u.id, u.name])]);
-sel($("#subj"), D.order.map(k => [k, D.courses[k].name])); sel($("#fSubj"), D.order.map(k => [k, D.courses[k].name]));
+sel($("#subj"), D.order.map(k => [k, cl(k)])); sel($("#fSvc"), SVC);
+{ const s0 = qs.get("s"); if (SVC.some(x => x[0] === s0)) $("#fSvc").value = s0; }
+const fillSubj = () => { const was = $("#fSubj").value, ks = $("#fSvc").value === "recorded" ? D.order : allCourses; sel($("#fSubj"), ks.map(k => [k, cl(k)])); if (ks.includes(was)) $("#fSubj").value = was; };
+fillSubj();
 sel($("#fPkg"), D.packages.map(p => [p.id, p.name]));
 /* تاريخ الامتحان: من النهارده لحد ٦ شهور */
 { const iso = n => { const d = new Date(Date.now() + n * 864e5); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }; $("#fExamDate").min = iso(0); $("#fExamDate").max = iso(180); }
-$("#cOff").textContent = ar(C.refDiscount);
+$("#cRate").textContent = ar(rate("private"));
+$("#offerbar").innerHTML = M.offerOn ? `🔥 <b>${esc(M.offerName || "عرض الفاينل")}: خصم ${ar(M.offerPct || 50)}٪ على الميتنجات.</b> خاص ${ar(M.private.offer)} ر.س للساعة بدل ${ar(M.private.full)}، وجماعي ${ar(M.group.offer)} ر.س للساعة للطالب بدل ${ar(M.group.full)}.` : "";
+if (!M.offerOn) $("#offerbar").classList.remove("on");
+const prTag = k => `${ar(rate(k))} <small>ر.س للساعة${k === "group" ? " للطالب" : ""}</small>${M.offerOn ? `<s>${ar(M[k].full)}</s>` : ""}`;
+const minRec = Math.min(...D.order.map(k => D.courses[k].prices.final));
+$("#offList").innerHTML = [
+  { t: "شرح مسجّل جاهز", n: "ذاكر في الوقت اللي يناسبك", pr: `من ${ar(minRec)} <small>ر.س للمقرر</small>`,
+    has: D.order.map(k => cl(k)).concat(["دروس مجانية كاملة تجربها قبل ما تدفع"]), go: "#pk", b: "شوف الباقات" },
+  { t: "منهجك إنت", n: "ارفع الجزء اللي عليك ونشرحه لك", pr: prTag("private"), badge: "ميتنج خاص",
+    has: ["ارفع المنهج أو الفصول اللي عليك (PDF أو صورة)", "نسجّلهولك شرح، أو نعمل معاك ميتنج خاص أو أكتر لحد ما تخلّصه", `أي مقرر رياضيات في طيبة، زي ${D.courses.business ? D.courses.business.code + " " + D.courses.business.name : "رياضيات الأعمال"}`], go: "#book", s: "private", b: "ارفع منهجك واحجز" },
+  { t: "ميتنج جماعي", n: `${ar(M.group.max || 6)} طلاب بحد أقصى من نفس المقرر`, pr: prTag("group"), badge: "أرخص من الخاص",
+    has: ["مكالمة فيديو لطلاب نفس المقرر", "سؤالك بيتجاوب لأن العدد صغير", "مراجعة الفاينل على منهجكم"], go: "#book", s: "group", b: "احجز مكانك" }
+].map((o, i) => `<div class="paper ${i % 2 ? "tilt2" : "tilt"}${i === 1 ? " reco" : ""}">${i === 1 ? '<span class="rec">الأنسب للفاينل</span>' : ""}
+  <h4>${esc(o.t)}</h4><p style="margin:0;color:var(--muted)">${esc(o.n)}</p>${o.badge ? `<span class="badge">${esc(o.badge)}</span>` : ""}
+  <div class="pr">${o.pr}</div><ul>${o.has.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
+  <div class="foot"><a class="go" href="${o.go}"${o.s ? ` data-svc="${o.s}"` : ""}>${esc(o.b)}</a></div></div>`).join("");
+$("#offList").addEventListener("click", e => { const a = e.target.closest("[data-svc]"); if (!a) return; $("#fSvc").value = a.dataset.svc; svcChange(); });
+$("#meetNote").innerHTML = `أو احجز ميتنج على منهجك: خاص <b>${ar(rate("private"))} ر.س</b> للساعة، وجماعي <b>${ar(rate("group"))} ر.س</b> للساعة للطالب${M.offerOn ? ` (${esc(M.offerName || "عرض الفاينل")})` : ""}.`;
+$("#tKick").textContent = D.teacher.kick || "فريق سهرة";
 $("#sign").textContent = D.teacher.name;
 $("#tName").textContent = D.teacher.name; $("#tLine").textContent = D.teacher.line;
 $("#facts").innerHTML = D.teacher.facts.map(([a,b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
@@ -63,9 +96,8 @@ $("#freeList").innerHTML = freeOk.map((l, i) => {
     + `<div class="fl-a">${play}${l.tg ? `<a class="free" href="https://t.me/${chan}/${l.tg}" target="_blank" rel="noopener">شوفه على تليجرام</a>` : `<span class="fl-soon">بينزل على تليجرام قريب</span>`}</div></div>`;
 }).join("");
 $("#freeList").addEventListener("click", e => { if (!e.target.dataset.play) return; e.preventDefault(); const v = $("#freeVid"); if (v) { v.scrollIntoView({behavior:"smooth", block:"center"}); v.play().catch(()=>{}); } });
-if (C.whatsapp) { const w = $("#waFoot"); w.href = `https://wa.me/${C.whatsapp}`; w.hidden = false; }
-$("#extras").textContent = "إضافات: " + D.extras.map(([t,p]) => `${t} بـ ${ar(p)} ر.س`).join(" · ");
-if (ref) { $("#refcode").textContent = ref; $("#refoff").textContent = ar(C.refDiscount); $("#refbar").classList.add("on"); $("#fCode").value = ref; }
+if (C.whatsapp) { const w = $("#waFoot"); w.href = `https://wa.me/${C.whatsapp}`; w.hidden = false; $("#waBook").href = wa("السلام عليكم، أنا طالب في جامعة طيبة، مقرر MATH "); }
+$("#extras").textContent = (D.extras || []).length ? "إضافات: " + D.extras.map(([t,p]) => `${t} بـ ${ar(p)} ر.س`).join(" · ") : `محتاج جزء مش في الباقات؟ ميتنج خاص ${ar(rate("private"))} ر.س للساعة، أو جماعي ${ar(rate("group"))} ر.س للطالب.`;
 const order = (() => { const d = new Date(), p = n => String(n).padStart(2,"0"); return `SH-${p(d.getMonth()+1)}${p(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`; })();
 $("#oid").textContent = order; $("#fOrder").value = order;
 
@@ -98,7 +130,7 @@ function render(){
 
   /* المنهج */
   const max = Math.max(...chs.map(ch => ch.m), 1);
-  $("#sylSub").textContent = `${c.name} (${c.en})${st.uSet ? ` لطلاب ${uni().name}` : ""}. ${c.tag}.` + ((D.soon||[]).length ? ` (نازل قريب: ${(D.soon||[]).map(k => D.courses[k].name).join("، ")})` : "");
+  $("#sylSub").textContent = `${c.name} (${c.code || c.en}) لطلاب ${uni().name}. ${c.tag}. ولو دكتورك ماشي في جزء مختلف، ارفع منهجك ونشرحه لك.` + ((D.soon||[]).length ? ` (${(D.soon||[]).map(k => cl(k)).join("، ")}: الشرح المسجّل نازل قريب، ولحد ما ينزل ارفع منهجها واحجز ميتنج)` : "");
   $("#sylList").innerHTML = chs.map((ch,i) => `<div class="ch${ch.final ? " fin" : ""}">
     <span class="num">${ar(i+1)}</span>
     <div><h4>${esc(ch.t)}</h4><p>${ch.l.map(esc).join(" · ")}</p></div>
@@ -126,25 +158,32 @@ function render(){
   else { t.href = "#taste"; t.setAttribute("aria-disabled", "true"); t.textContent = "الدرس المجاني بينزل هنا قريب"; }
 
   /* الاستمارة */
-  if (st.uSet) $("#fUni").value = st.u; $("#fSubj").value = st.c; $("#fPkg").value = st.pkg; $("#fExam").value = dayTxt(d);
+  $("#fUni").value = st.u; if ([...$("#fSubj").options].some(o => o.value === st.c)) $("#fSubj").value = st.c; $("#fPkg").value = st.pkg; $("#fExam").value = dayTxt(d);
   formSum();
   $("#dPkg").textContent = pkg().name; $("#dPr").textContent = `${ar(price(st.pkg) - off())} ر.س`;
   try { history.replaceState(null, "", `?${st.uSet ? `u=${st.u}&` : ""}c=${st.c}${d !== 6 ? "&d=" + d : ""}${location.hash}`); } catch(e){}
 }
 
 function formSum(){
-  const c = D.courses[$("#fSubj").value], u = D.unis.find(x => x.id === $("#fUni").value), p = D.packages.find(x => x.id === $("#fPkg").value);
-  const code = clean($("#fCode").value), o = code ? C.refDiscount : 0, pr = c.prices[p.id];
-  $("#fPrice").value = pr - o;
-  $("#sum").innerHTML = `<li><span>المادة</span><b>${esc(c.name)} · ${esc(c.en)}</b></li><li><span>الجامعة</span><b>${esc(u ? u.name : "لسه مختارتش")}</b></li><li><span>الباقة</span><b>${esc(p.name)}</b></li>`
-    + (o ? `<li><span>خصم كود ${esc(code)}</span><b>−${ar(o)} ر.س</b></li>` : "")
-    + `<li class="tot"><span>المطلوب</span><b>${ar(pr - o)} ر.س</b></li>`;
+  const svc = $("#fSvc").value, rec = svc === "recorded", meet = svc === "private" || svc === "group";
+  const k = $("#fSubj").value, c = D.courses[k], p = D.packages.find(x => x.id === $("#fPkg").value);
+  $("#pkgBox").hidden = !rec; $("#hBox").hidden = !rec; $("#mhBox").hidden = !meet;
+  const mh = +$("#fMH").value;
+  let rows = `<li><span>العرض</span><b>${esc(svcName(svc))}</b></li><li><span>المقرر</span><b>${esc(cl(k))}</b></li>`, tot = "", pr = "";
+  if (rec) { pr = c.prices[p.id]; rows += `<li><span>الباقة</span><b>${esc(p.name)}</b></li>`; tot = `${ar(pr)} ر.س`; }
+  else if (meet) { const r = rate(svc); rows += `<li><span>السعر</span><b>${ar(r)} ر.س للساعة${svc === "group" ? " للطالب" : ""}${M.offerOn ? ` بدل ${ar(M[svc].full)}` : ""}</b></li>`;
+    pr = mh ? r * mh : r; tot = mh ? `حوالي ${ar(r * mh)} ر.س (${ar(mh)} × ${ar(r)})` : `${ar(r)} ر.س للساعة، والساعات بنقدّرها معاك`; }
+  else { tot = "بنقولك السعر بعد ما نشوف الجزء، وقبل ما تدفع"; }
+  $("#fPrice").value = pr;
+  $("#sum").innerHTML = rows + `<li class="tot"><span>المطلوب</span><b>${tot}</b></li>`;
   $("#send").textContent = C.api ? "ابعت الطلب" : "كمّل التسجيل في الفورم";
-  const cur = $("#fSubj").value, box = $("#fMore"), was = new Set([...box.querySelectorAll("input:checked")].map(x => x.value));
-  box.innerHTML = [...D.order, ...(D.soon || [])].filter(k => k !== cur && D.courses[k]).map(k => `<label class="chk"><input type="checkbox" name="more" value="${k}"${was.has(k) ? " checked" : ""}> ${esc(D.courses[k].name)}${(D.soon || []).includes(k) ? " (قريب)" : ""}</label>`).join("");
+  const cur = k, box = $("#fMore"), was = new Set([...box.querySelectorAll("input:checked")].map(x => x.value));
+  box.innerHTML = [...D.order, ...(D.soon || [])].filter(x => x !== cur && D.courses[x]).map(x => `<label class="chk"><input type="checkbox" name="more" value="${x}"${was.has(x) ? " checked" : ""}> ${esc(cl(x))}</label>`).join("");
+  $("#fMoreBox").hidden = !rec;
   $("#next").hidden = true;
-  $("#hint").textContent = `الخصم بيتأكد بعد مراجعة الكود. الرد ${C.replyPromise}.`;
+  $("#hint").textContent = `الرد ${C.replyPromise}.`;
 }
+function svcChange(){ fillSubj(); formSum(); }
 
 $("#opts").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.pkg = b.dataset.id; st.auto = false; render(); });
 $("#pkList").addEventListener("click", e => { const a = e.target.closest("[data-pick]"); if (!a) return; st.pkg = a.dataset.pick; st.auto = false; render(); });
@@ -152,8 +191,8 @@ $("#uni").value = st.u; $("#subj").value = st.c; $("#days").value = String(st.d)
 $("#uni").onchange = e => { st.u = e.target.value; st.uSet = true; render(); };
 $("#subj").onchange = e => { st.c = e.target.value; render(); };
 $("#days").onchange = e => { st.d = +e.target.value; st.auto = true; render(); };
-["#fUni","#fSubj","#fPkg"].forEach(s => $(s).addEventListener("change", formSum));
-$("#fCode").addEventListener("input", e => { const v = clean(e.target.value); if (v.length >= 3 && v !== ref) { ref = v; saveRef(v); } formSum(); });
+["#fUni","#fSubj","#fPkg","#fMH"].forEach(s => $(s).addEventListener("change", formSum));
+$("#fSvc").addEventListener("change", svcChange);
 $("#trialBtn").addEventListener("click", e => { if (e.currentTarget.getAttribute("aria-disabled")) e.preventDefault(); });
 
 /* الحجز: الموقع بيجهّز الطلب، والتسجيل الفعلي بيحصل في فورم جوجل.
@@ -168,22 +207,25 @@ $("#bookForm").addEventListener("submit", e => {
   if (data.get("bot")) return;
   const name = cut(data.get("name"), 60), phone = cut(data.get("phone"), 16);
   if (name.length < 2) { err.textContent = "اكتب اسمك."; $("#fName").focus(); return; }
-  if (!data.get("uni")) { err.textContent = "اختار جامعتك."; $("#fUni").focus(); return; }
+  const svc = data.get("service") || "recorded", file0 = f.file && f.file.files[0];
+  if (svc !== "recorded" && !file0 && cut(data.get("note"), 1000).length < 4) { err.textContent = "ارفع المنهج أو اكتب الفصول اللي عليك، عشان نعرف نشرح إيه."; $("#fNote").focus(); return; }
+  if (data.get("course") === "other" && cut(data.get("note"), 1000).length < 4) { err.textContent = "اكتب اسم المقرر وكوده في خانة المنهج."; $("#fNote").focus(); return; }
   if (!phoneOk(phone)) { err.textContent = "اكتب رقم جوال صحيح، مثلًا 05xxxxxxxx."; $("#fPhone").focus(); return; }
-  const c = D.courses[data.get("course")], u = D.unis.find(x => x.id === data.get("uni")), p = D.packages.find(x => x.id === data.get("package"));
+  const c = D.courses[data.get("course")], u = D.unis.find(x => x.id === data.get("uni")) || D.unis[0], p = D.packages.find(x => x.id === data.get("package"));
+  const meet = svc === "private" || svc === "group", mh = +data.get("meetHours") || 0;
+  const pkgTxt = svc === "recorded" ? p.name : meet ? `${svcName(svc)} · ${rate(svc)} ر.س/ساعة${M.offerOn ? " (" + (M.offerName || "عرض الفاينل") + ")" : ""} · ${mh ? mh + " ساعة تقريبًا" : "الساعات مش محددة"}` : svcName(svc);
   const v = {
     order: data.get("order"), name, phone, tg: cut(data.get("tg"), 33).replace(/^@?/, "@").replace(/^@$/, ""),
-    uni: u.name, college: cut(data.get("college"), 60), course: `${c.name} (${c.en})`, package: p.name,
+    uni: u.name, college: cut(data.get("college"), 60), course: c ? `${c.name} (${c.code || c.en})` : "مقرر تاني", package: pkgTxt, service: svc, meetHours: mh || "",
     code: clean(data.get("code")), price: data.get("price"), exam: (data.get("examDate") ? data.get("examDate") + " · " : "") + data.get("exam"),
-    note: cut([cut(data.get("note"), 300), C.api ? "" : "ساعات في اليوم: " + cut(data.get("hours"), 2), C.api || !data.getAll("more").length ? "" : "مواد تانية: " + data.getAll("more").map(k => (D.courses[k] || {}).name).join("، "), utm ? "[المصدر: " + utm + "]" : ""].filter(Boolean).join("\n"), 400),
+    note: cut([svc !== "recorded" ? "[" + svcName(svc) + "]" : "", cut(data.get("note"), 300), C.api || svc !== "recorded" ? "" : "ساعات في اليوم: " + cut(data.get("hours"), 2), C.api || !data.getAll("more").length ? "" : "مواد تانية: " + data.getAll("more").map(k => (D.courses[k] || {}).name).join("، "), utm ? "[المصدر: " + utm + "]" : ""].filter(Boolean).join("\n"), 400),
     needs: cut(data.get("note"), 1000), hours: +data.get("hours") || "", examIso: /^\d{4}-\d{2}-\d{2}$/.test(data.get("examDate") || "") ? data.get("examDate") : "", contact: data.get("contact") === "whatsapp" || !cut(data.get("tg"), 33).replace(/^@/, "") ? "whatsapp" : "telegram",
     more: data.getAll("more").map(k => (D.courses[k] || {}).name).filter(Boolean).join("، "), src: utm || (ref ? "distributor" : "direct")
   };
   try { localStorage.setItem("sahra_last_order", JSON.stringify(v)); } catch(x) {}
-  const tgUser = C.contactTg || "mohamed_hani13";
-  $("#oid2").textContent = v.order; const t = $("#tgMe");
-  t.href = `https://t.me/${tgUser}`; t.textContent = "@" + tgUser;
-  $("#waAlt").innerHTML = C.whatsapp ? ` (أو واتساب <a href="${wa(`إيصال التحويل لطلب رقم ${v.order}`)}" target="_blank" rel="noopener" dir="ltr">+${esc(C.whatsapp)}</a>)` : "";
+  const tgUser = C.contactTg || "";
+  $("#oid2").textContent = v.order; const t = $("#waPay");
+  t.href = wa(`إيصال التحويل لطلب رقم ${v.order}`); t.textContent = "+" + C.whatsapp;
   const U = C.upload || {}, up = $("#upForm");
   if (U.url) { up.href = `${U.url}?usp=pp_url&${U.order}=${encodeURIComponent(v.order)}`; up.hidden = false; } else up.hidden = true;
   const g = $("#gform");
@@ -195,7 +237,7 @@ $("#bookForm").addEventListener("submit", e => {
     $("#nextTxt").innerHTML = "<b>خطوة أخيرة:</b> اضغط الزرار ده، هيفتحلك فورم جوجل متعبّي ببياناتك. راجعها واضغط <b>إرسال</b> هناك عشان طلبك يتسجل.";
   } else {
     const msg = `السلام عليكم، أبغى أحجز:\nرقم الطلب: ${v.order}\nالاسم: ${v.name}\nالجوال: ${v.phone}\n${v.course}\n${v.uni}${v.college ? " · " + v.college : ""}\n${v.package}: ${v.price} ريال\nكود: ${v.code || "-"}\n${v.note}`;
-    g.href = C.whatsapp ? wa(msg) : `https://t.me/${tgUser}`; g.textContent = C.whatsapp ? "ابعت الطلب على واتساب" : "ابعت الطلب على تليجرام";
+    g.href = wa(msg); g.textContent = "ابعت الطلب على واتساب";
     $("#nextTxt").innerHTML = "<b>خطوة أخيرة:</b> طلبك اتنسخ. اضغط الزرار وابعته في رسالة (الصق) عشان يتسجل.";
     try { navigator.clipboard && navigator.clipboard.writeText(msg); } catch(x) {}
   }
@@ -216,14 +258,14 @@ async function sendApi(v, f, g, tgUser){
     const j = await r.json();
     if (!j.ok) throw new Error(j.err || "x");
     try { localStorage.removeItem("sahra_last_order"); } catch(x) {}
-    $("#nextTxt").innerHTML = `<b>وصلنا طلبك ✓ رقم ${esc(v.order)}</b><br>محمد هيكلمك على ${v.contact === "whatsapp" ? "واتساب" : "تليجرام"} ${esc(C.replyPromise)}، بخطة مذاكرة على قد وقتك وبيانات التحويل البنكي.`;
-    g.href = `https://t.me/${tgUser}`; g.textContent = "عايز أسرع؟ كلّمنا على تليجرام";
+    $("#nextTxt").innerHTML = `<b>وصلنا طلبك ✓ رقم ${esc(v.order)}</b><br>هنكلمك على ${v.contact === "whatsapp" ? "واتساب" : "تليجرام"} ${esc(C.replyPromise)}، بالخطة والسعر وبيانات التحويل البنكي.`;
+    g.href = wa(`السلام عليكم، بعت طلب رقم ${v.order} من الموقع`); g.textContent = "عايز أسرع؟ كلّمنا واتساب";
     $("#upForm").hidden = true; const ph = $("#payHint"); ph.innerHTML = ph.innerHTML.replace(/، أو ارفعه من هنا:$/, ".");
     $("#next").hidden = false; btn.textContent = "اتبعت ✓";
     $("#next").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (x) {
     btn.disabled = false; btn.textContent = "ابعت الطلب";
-    err.textContent = "حصلت مشكلة في الإرسال. جرّب تاني، أو ابعتلنا رقم الطلب " + v.order + " على تليجرام @" + tgUser + ".";
+    err.textContent = "حصلت مشكلة في الإرسال. جرّب تاني، أو ابعتلنا رقم الطلب " + v.order + " على واتساب سهرة +" + C.whatsapp + ".";
   }
 }
 

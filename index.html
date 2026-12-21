@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>سهرة · شرح رياضيات الجامعة لطلاب السعودية</title>
-<meta name="claude:search" content="موقع سهرة لبيع كورسات رياضيات جامعية مسجّلة لطلاب الجامعات السعودية، متصمم كله على شكل ورقة امتحان على مكتب كحلي تحت نور لمبة. الطالب يملا خانات جامعته ومادته وموعد امتحانه، يشوف المنهج والدروس المجانية والباقات المتعلّمة بالقلم الأحمر، ويحجز من استمارة على شكل ورقة. يشبه صفحة هبوط لكورس أونلاين.">
-<meta name="description" content="شرح رياضيات مسجّل لطلاب الجامعات السعودية: ماث ١، جبر خطي، ماث ٠. ٣ دروس كاملة ببلاش، وخطة مذاكرة على قد الأيام اللي فاضلة على امتحانك.">
+<title>سهرة · شرح رياضيات لطلاب جامعة طيبة</title>
+<meta name="claude:search" content="موقع سهرة لشرح رياضيات طلاب جامعة طيبة: شرح مسجّل، وميتنجات خاصة وجماعية بالساعة، ورفع المنهج، متصمم كله على شكل ورقة امتحان على مكتب كحلي تحت نور لمبة. الطالب يملا خانات جامعته ومادته وموعد امتحانه، يشوف المنهج والدروس المجانية والباقات المتعلّمة بالقلم الأحمر، ويحجز من استمارة على شكل ورقة. يشبه صفحة هبوط لكورس أونلاين.">
+<meta name="description" content="شرح رياضيات لطلاب جامعة طيبة: MATH 105 و111 و243 و241 و101. شرح مسجّل جاهز، أو ارفع منهجك ونشرحه لك، أو ميتنج خاص أو جماعي. عرض الفاينل: خصم ٥٠٪ على الميتنجات.">
 <meta name="theme-color" content="#0E1631">
-<meta property="og:title" content="سهرة · شرح رياضيات الجامعة">
-<meta property="og:description" content="شوف ٣ دروس كاملة ببلاش، واطلب خطة مذاكرة على قد الأيام اللي فاضلة على امتحانك.">
+<meta property="og:title" content="سهرة · رياضيات طلاب جامعة طيبة">
+<meta property="og:description" content="شرح مسجّل، أو ارفع الجزء اللي عليك ونشرحه لك، أو ميتنج خاص ٣٠ ر.س للساعة وجماعي ٢٠ في عرض الفاينل.">
 <meta property="og:image" content="https://mhamed-hani.github.io/sahra/img/og.jpg">
 <meta property="og:url" content="https://mhamed-hani.github.io/sahra/">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -22,20 +22,21 @@
   <div class="in">
     <div class="top">
       <a class="logo" href="./">سهرة</a>
-      <nav class="nav"><a href="#syl">المنهج</a><a href="#taste"><span class="freeN">٣</span>&nbsp;دروس ببلاش</a><a href="#pk">الباقات</a><a href="#book">احجز</a></nav>
+      <nav class="nav"><a href="#offers">العروض</a><a href="#syl">المنهج</a><a href="#taste"><span class="freeN">٣</span>&nbsp;دروس ببلاش</a><a href="#pk">الباقات</a><a href="#book">احجز</a></nav>
     </div>
 
     <div class="stage">
       <div>
-        <h1>امتحانك قرّب. خلّي الورقة دي تتحل قبله.</h1>
-        <p class="lead">املا الخانات اللي في الورقة، وهنقولك تذاكر إيه وفي كام ليلة، والباقة اللي تناسبك.</p>
+        <p class="uniTag">لطلاب جامعة طيبة · MATH 105 · 111 · 243 · 241 · 101 · 107</p>
+        <h1>فاينل الرياضيات قرّب؟ خلّي الورقة دي تتحل قبله.</h1>
+        <p class="lead">فريق من كلية الهندسة متخصص في شرح الرياضيات. شرح مسجّل جاهز، أو ارفع الجزء اللي عليك من المنهج ونشرحه لك، أو ميتنج خاص أو جماعي لحد ما تخلّصه.</p>
         <div class="count">
           <div><b class="freeN">٣</b><span>دروس كاملة ببلاش</span></div>
           <div><b id="cHours">١٤.٥</b><span>ساعة شرح جاهزة</span></div>
-          <div><b id="cOff">١٠</b><span>ر.س خصم بكود المندوب</span></div>
+          <div><b id="cRate">٣٠</b><span>ر.س الساعة · ميتنج خاص</span></div>
         </div>
+        <p class="refbar on offerbar" id="offerbar"></p>
         <p class="refbar" id="soonbar"></p>
-        <p class="refbar" id="refbar">كود المندوب <b id="refcode"></b> اتسجّل، وخصم <b id="refoff"></b> ر.س هيتخصم من حجزك.</p>
       </div>
 
       <article class="paper tilt" aria-label="ورقة الامتحان">
@@ -51,7 +52,7 @@
           </div>
         </div>
         <table class="grid">
-          <tr><td class="k"><label for="uni">الجامعة</label></td><td><select id="uni"></select></td></tr>
+          <tr><td class="k"><label for="uni">الجامعة</label></td><td><select id="uni" disabled></select></td></tr>
           <tr><td class="k"><label for="subj">المقرر</label></td><td><select id="subj"></select></td></tr>
           <tr><td class="k"><label for="days">امتحانك بعد</label></td><td><select id="days">
             <option value="1">بكرة</option><option value="2">يومين</option><option value="3">٣ أيام</option>
@@ -65,10 +66,11 @@
           <h3><em>س٢</em>اختار الإجابة الصحيحة: أنهي باقة تناسبك؟</h3>
           <ul class="opts" id="opts"></ul>
           <div class="inc" id="inc"></div>
+          <p class="meetNote" id="meetNote"></p>
         </section>
         <div class="foot">
           <a class="go" id="goTop" href="#book">سلّم الورقة واحجز</a>
-          <a class="free" href="#taste">شوف الدروس المجانية الأول</a>
+          <a class="free" href="#offers">أو احجز ميتنج بالساعة</a>
           <span class="sign" id="sign"></span>
         </div>
       </article>
@@ -85,18 +87,26 @@
 </header>
 
 <main>
-  <section class="band" id="syl">
+  <section class="band" id="offers">
     <div class="in">
-      <h2 class="sec-t"><span class="qn">س٣</span> المنهج اللي هتمتحن فيه</h2>
+      <h2 class="sec-t"><span class="qn">س٣</span> ٣ طرق نشرحلك بيها</h2>
+      <p class="sec-s" id="offSub">اختار اللي يناسب وقتك قبل الامتحان.</p>
+      <div class="pk" id="offList"></div>
+    </div>
+  </section>
+
+  <section class="band" id="syl" style="background:var(--night2)">
+    <div class="in">
+      <h2 class="sec-t"><span class="qn">س٤</span> المنهج اللي هتمتحن فيه</h2>
       <p class="sec-s" id="sylSub"></p>
       <div class="paper tilt2"><div class="syl" id="sylList"></div></div>
     </div>
   </section>
 
-  <section class="band" id="taste" style="background:var(--night2)">
+  <section class="band" id="taste">
     <div class="in two">
       <div>
-        <h2 class="sec-t"><span class="qn">س٤</span> شوف الشرح بعينك قبل ما تدفع</h2>
+        <h2 class="sec-t"><span class="qn">س٥</span> شوف الشرح بعينك قبل ما تدفع</h2>
         <p class="sec-s" style="color:var(--lamp)"><span class="freeN">٣</span> دروس كاملة ببلاش، <span id="freeSubj">من ماث ١</span>. أول درس شغّال هنا على طول من غير تسجيل، والباقي على قناة تليجرام.</p>
         <p class="sec-s">كل درس متقسّم خطوات، وعلى جنب الشاشة عمود بيوريك إنت فين في الدرس والجزء ده بييجي في الامتحان ولا لأ.</p>
         <ul class="list">
@@ -104,7 +114,7 @@
           <li><span class="k">٢</span><div><b>خطوة خطوة</b><span>كل مسألة بتتحل على السبورة قدامك من أول سطر.</span></div></li>
           <li><span class="k">٣</span><div><b>بنوك ليلة الامتحان</b><span>أسئلة على نمط امتحانات الجامعات السعودية بحلها.</span></div></li>
         </ul>
-        <a class="go" id="trialBtn" href="#">شوف الدرس المجاني</a>
+        <a class="go" id="trialBtn" href="#freeList">شوف الدرس المجاني</a>
       </div>
       <div class="board"><video id="freeVid" src="media/free-math1.mp4" poster="media/free-math1.jpg" controls playsinline preload="none" controlslist="nodownload" style="width:100%;display:block;border-radius:6px;background:#000"></video><p class="vcap">▶ درس "يعني إيه نهاية" من ماث ١، كامل زي ما هو في الكورس</p></div>
     </div>
@@ -112,13 +122,13 @@
       <h3 class="fl-t">الدروس المجانية</h3>
       <p class="sec-s">كل درس هنا كامل زي ما هو في الكورس. ولما ننزّل دروس مجانية جديدة على القناة بتظهر هنا على طول.</p>
       <div class="fl" id="freeList"></div>
-      <p class="fl-more"><a class="go" id="tgAll" href="#" target="_blank" rel="noopener">افتح قناة تليجرام sahra_math</a></p>
+      <p class="fl-more"><a class="go" id="tgAll" href="https://t.me/sahra_math" target="_blank" rel="noopener">افتح قناة تليجرام sahra_math</a></p>
     </div>
   </section>
 
-  <section class="band" id="pk">
+  <section class="band" id="pk" style="background:var(--night2)">
     <div class="in">
-      <h2 class="sec-t"><span class="qn">س٥</span> الباقات</h2>
+      <h2 class="sec-t"><span class="qn">س٦</span> باقات الشرح المسجّل</h2>
       <p class="sec-s" id="pkSub"></p>
       <div class="pk" id="pkList"></div>
       <div class="guar"><span class="seal" aria-hidden="true">✓</span><div><b>مفيش مخاطرة</b><span>شوف الدروس المجانية كاملة قبل ما تدفع. ولو اشتركت وحصلت أي مشكلة في الوصول للمحتوى، بنحلها أو فلوسك بترجعلك.</span></div></div>
@@ -126,51 +136,56 @@
     </div>
   </section>
 
-  <section class="band" id="book" style="background:var(--night2)">
+  <section class="band" id="book">
     <div class="in two">
       <div>
         <h2 class="sec-t">استمارة الحجز</h2>
-        <p class="sec-s">املاها في دقيقتين: قولنا امتحانك إمتى، وعندك كام ساعة، ومحتاج تذاكر إيه. بنكلمك على الخاص بخطة مذاكرة على قد وقتك، وبعد التحويل يوصلك لينك القناة.</p>
+        <p class="sec-s">املاها في دقيقتين: ارفع الجزء اللي عليك من المنهج، واختار العرض، وقولنا امتحانك إمتى. مش هتدفع دلوقتي.</p>
         <ul class="list">
-          <li><span class="k">١</span><div><b>املا الاستمارة</b><span>بياناتك، وامتحانك إمتى، ووقتك، والباقة.</span></div></li>
-          <li><span class="k">٢</span><div><b>نكلمك بخطتك وبيانات التحويل</b><span>الدفع تحويل بنكي (الراجحي أو الإنماء). محمد بيبعتلك بيانات التحويل بنفسه على تليجرام أو واتساب، وإنت بتبعت الإيصال مع رقم الطلب.</span></div></li>
-          <li><span class="k">٣</span><div><b>ادخل القناة وذاكر</b><span>بعد ما نراجع الإيصال، بيوصلك لينك قناة تليجرام الخاصة وفيها دروس باقتك بالترتيب.</span></div></li>
+          <li><span class="k">١</span><div><b>ارفع منهجك</b><span>PDF أو صورة للفصول اللي عليك، أو اكتبها لو مش معاك ملف. ده اللي بنشرح عليه.</span></div></li>
+          <li><span class="k">٢</span><div><b>اختار العرض</b><span>شرح مسجّل جاهز، أو ميتنج خاص، أو نسجّلك الجزء ده شرح، أو ميتنج جماعي (٦ بحد أقصى).</span></div></li>
+          <li><span class="k">٣</span><div><b>نكلمك على واتساب سهرة</b><span>بالخطة والسعر وبيانات التحويل البنكي (الراجحي أو الإنماء). بعد الإيصال: يوصلك لينك القناة، أو نثبّت معاك ميعاد الميتنج.</span></div></li>
         </ul>
+        <p class="sec-s"><a class="free" id="waBook" href="https://wa.me/201038227646" target="_blank" rel="noopener">أسرع؟ كلّمنا واتساب</a></p>
       </div>
       <form class="paper tilt form" id="bookForm" name="booking" novalidate>
         <p class="hp"><label>سيبها فاضية <input name="bot" tabindex="-1" autocomplete="off"></label></p>
-        <div class="head"><div><h2>اعملي خطة مذاكرة</h2><p>رقم الطلب: <b id="oid" dir="ltr"></b></p></div></div>
+        <div class="head"><div><h2>استمارة الحجز</h2><p>رقم الطلب: <b id="oid" dir="ltr"></b></p></div></div>
+        <div class="up">
+          <label for="fFile">١) ارفع المنهج أو الجزء اللي عليك <small>(PDF أو صورة · لحد ٨ ميجا)</small></label>
+          <input id="fFile" name="file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic">
+          <label for="fNote">أو اكتب الفصول اللي عليك <small>(وكود المقرر، ودكتورك بيركّز على إيه)</small></label>
+          <textarea id="fNote" name="note" rows="3" maxlength="1000" placeholder="مثلًا: MATH 105 · فصل التكامل بالتعويض ومجموع ريمان"></textarea>
+        </div>
+        <label for="fSvc">٢) العرض</label>
+        <select id="fSvc" name="service"></select>
         <div class="row">
           <div><label for="fName">الاسم</label><input id="fName" name="name" required maxlength="60" autocomplete="name" placeholder="اسمك"></div>
           <div><label for="fPhone">رقم الجوال (واتساب)</label><input id="fPhone" name="phone" required inputmode="tel" autocomplete="tel" dir="ltr" placeholder="05xxxxxxxx" maxlength="16"></div>
           <div><label for="fTg">يوزر تليجرام (أسرع. لو مش عندك هنكلمك واتساب)</label><input id="fTg" name="tg" dir="ltr" autocomplete="off" maxlength="33" placeholder="@username"></div>
-          <div><label for="fUni">الجامعة</label><select id="fUni" name="uni"></select></div>
-          <div><label for="fCollege">الكلية / التخصص</label><input id="fCollege" name="college" maxlength="60" placeholder="مثلًا: إدارة أعمال · سنة تحضيرية"></div>
+          <div hidden><label for="fUni">الجامعة</label><select id="fUni" name="uni"></select></div>
+          <div><label for="fCollege">الكلية / التخصص</label><input id="fCollege" name="college" maxlength="60" placeholder="مثلًا: السنة المشتركة · هندسة · علوم"></div>
           <div><label for="fSubj">المقرر</label><select id="fSubj" name="course"></select></div>
-          <div><label for="fPkg">الباقة</label><select id="fPkg" name="package"></select></div>
-          <div><label for="fCode">كود المندوب (لو معاك)</label><input id="fCode" name="code" dir="ltr" autocomplete="off" maxlength="16" placeholder="اختياري"></div>
+          <div id="pkgBox"><label for="fPkg">الباقة</label><select id="fPkg" name="package"></select></div>
+          <div id="mhBox" hidden><label for="fMH">محتاج كام ساعة تقريبًا؟</label><select id="fMH" name="meetHours"><option value="1">ساعة</option><option value="2" selected>ساعتين</option><option value="3">٣ ساعات</option><option value="4">٤ ساعات</option><option value="5">٥ ساعات أو أكتر</option><option value="0">مش عارف، قدّروها انتو</option></select></div>
         </div>
-        <label for="fExamDate">تاريخ امتحان المادة بالظبط <small>(عشان نحطك في لايف ليلة امتحانك)</small></label>
+        <label for="fExamDate">٣) تاريخ امتحان المادة بالظبط <small>(من بوابة طيبة)</small></label>
         <input id="fExamDate" name="examDate" type="date">
         <div class="row">
-          <div><label for="fHours">تقدر تذاكر كام ساعة في اليوم؟</label><select id="fHours" name="hours"><option value="1">ساعة أو أقل</option><option value="2" selected>ساعتين</option><option value="3">٣ ساعات</option><option value="4">٤ ساعات</option><option value="5">٥ ساعات أو أكتر</option></select></div>
-          <div><label for="fContact">نكلمك على</label><select id="fContact" name="contact"><option value="telegram">تليجرام</option><option value="whatsapp">واتساب</option></select></div>
+          <div id="hBox"><label for="fHours">تقدر تذاكر كام ساعة في اليوم؟</label><select id="fHours" name="hours"><option value="1">ساعة أو أقل</option><option value="2" selected>ساعتين</option><option value="3">٣ ساعات</option><option value="4">٤ ساعات</option><option value="5">٥ ساعات أو أكتر</option></select></div>
+          <div><label for="fContact">نكلمك على</label><select id="fContact" name="contact"><option value="whatsapp">واتساب</option><option value="telegram">تليجرام</option></select></div>
         </div>
         <fieldset class="more" id="fMoreBox"><legend>مواد تانية عايز تذاكرها معانا؟ (اختياري)</legend><div id="fMore"></div></fieldset>
-        <label for="fNote">محتاج تذاكر إيه بالظبط؟</label>
-        <textarea id="fNote" name="note" rows="3" maxlength="1000" placeholder="الفصول اللي عليك، كود المقرر، دكتورك بيركّز على إيه، أي سؤال"></textarea>
-        <label for="fFile">ارفع المنهج أو الفصول اللي عليك <small>(اختياري · PDF أو صورة · لحد ٨ ميجا)</small></label>
-        <input id="fFile" name="file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic">
         <input type="hidden" name="order" id="fOrder"><input type="hidden" name="price" id="fPrice"><input type="hidden" name="exam" id="fExam">
         <ul class="sum" id="sum"></ul>
         <p class="err" id="err" role="alert"></p>
         <div class="foot"><button class="go" id="send" type="submit">ابعت الطلب</button></div>
         <p class="hint" id="hint"></p>
-        <p class="safe">مش هتدفع دلوقتي. بيانات التحويل البنكي بتوصلك على الخاص من محمد بعد ما يراجع طلبك.</p>
+        <p class="safe">مش هتدفع دلوقتي. بيانات التحويل البنكي بتوصلك على واتساب سهرة بعد ما نراجع طلبك.</p>
         <div class="next" id="next" hidden>
           <p id="nextTxt"></p>
           <a class="go" id="gform" href="#" target="_blank" rel="noopener">افتح الفورم واضغط إرسال</a>
-          <p class="hint" id="payHint">بعد ما محمد يبعتلك بيانات التحويل، حوّل وابعت صورة الإيصال مع رقم الطلب <b id="oid2" dir="ltr"></b> على تليجرام <a id="tgMe" href="#" target="_blank" rel="noopener" dir="ltr"></a><span id="waAlt"></span>، أو ارفعه من هنا:</p>
+          <p class="hint" id="payHint">بعد ما توصلك بيانات التحويل، حوّل وابعت صورة الإيصال مع رقم الطلب <b id="oid2" dir="ltr"></b> على واتساب سهرة <a id="waPay" href="#" target="_blank" rel="noopener" dir="ltr"></a>، أو ارفعه من هنا:</p>
           <a class="free" id="upForm" href="#" target="_blank" rel="noopener">ارفع الإيصال أو أي ملفات</a>
         </div>
       </form>
@@ -181,14 +196,14 @@
     <div class="in who">
       <div class="paper tilt idcard">
         <span class="stamp" aria-hidden="true">سهرة</span>
-        <p class="kick">المهندس</p>
+        <p class="kick" id="tKick">فريق سهرة</p>
         <h3 class="sig" id="tName"></h3>
         <svg class="under" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M6 16C70 6 170 4 294 12"/></svg>
         <p class="role" id="tLine"></p>
         <ul class="creds">
-          <li>بيشرح للسعوديين بلهجة سهلة، على السبورة</li>
-          <li>أي سؤال في الشرح بيوصله ويرد عليه بنفسه</li>
-          <li>بيدخل معاك لايف ليلة امتحانك</li>
+          <li>بنشرح بلهجة سهلة، خطوة خطوة على السبورة</li>
+          <li>بنشرح على منهجك إنت: ارفعه ونمشي عليه</li>
+          <li>معاك في الميتنج لحد ما تخلّص الجزء اللي عليك</li>
         </ul>
       </div>
       <div>
@@ -198,8 +213,8 @@
         <div class="honest">
           <b>إحنا لسه بادئين، وده في صالحك</b>
           <ul>
-            <li>مجموعة اللايف ٦ طلاب بس، ومن غير وقت محدد: من بعد العصر لحد ما تخلّص أسئلتك.</li>
-            <li>فريق صغير بيرد عليك على تليجرام أو واتساب في نفس اليوم، وغالبًا خلال ساعة من ٣ العصر لـ ٣ الفجر بتوقيت السعودية، وأي سؤال في الشرح بيوصل للمدرس نفسه.</li>
+            <li>الميتنج الجماعي ٦ طلاب بس من نفس المقرر، فسؤالك بيتجاوب.</li>
+            <li>فريق صغير بيرد عليك على واتساب سهرة في نفس اليوم، وغالبًا خلال ساعة من ٣ العصر لـ ٣ الفجر بتوقيت السعودية، وأي سؤال في الشرح بيوصل للمدرس نفسه.</li>
             <li>مش هتدفع على الوعود: شوف الدروس المجانية الأول.</li>
           </ul>
           <a class="free" href="#taste">شوف الدروس المجانية</a>
@@ -219,7 +234,7 @@
 
 <footer class="band" style="padding-block:24px">
   <div class="in">
-    <span>سهرة · شرح رياضيات مسجّل</span>
+    <span>سهرة · شرح رياضيات لطلاب جامعة طيبة · مش تابعين للجامعة</span>
     <span><a id="waFoot" href="#" target="_blank" rel="noopener" hidden>واتساب سهرة</a> · <a href="terms.html">الشروط</a></span>
   </div>
 </footer>
