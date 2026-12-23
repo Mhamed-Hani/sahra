@@ -208,7 +208,7 @@ $("#bookForm").addEventListener("submit", e => {
   const name = cut(data.get("name"), 60), phone = cut(data.get("phone"), 16);
   if (name.length < 2) { err.textContent = "اكتب اسمك."; $("#fName").focus(); return; }
   const svc = data.get("service") || "recorded", file0 = f.file && f.file.files[0];
-  if (svc !== "recorded" && !file0 && cut(data.get("note"), 1000).length < 4) { err.textContent = "ارفع المنهج أو اكتب الفصول اللي عليك، عشان نعرف نشرح إيه."; $("#fNote").focus(); return; }
+  if (!file0 && cut(data.get("note"), 1000).length < 4) { err.textContent = "ارفع المنهج أو اكتب الفصول اللي عليك، عشان نعرف نشرح إيه."; $("#fNote").focus(); return; }
   if (data.get("course") === "other" && cut(data.get("note"), 1000).length < 4) { err.textContent = "اكتب اسم المقرر وكوده في خانة المنهج."; $("#fNote").focus(); return; }
   if (!phoneOk(phone)) { err.textContent = "اكتب رقم جوال صحيح، مثلًا 05xxxxxxxx."; $("#fPhone").focus(); return; }
   const c = D.courses[data.get("course")], u = D.unis.find(x => x.id === data.get("uni")) || D.unis[0], p = D.packages.find(x => x.id === data.get("package"));
