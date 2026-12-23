@@ -57,7 +57,7 @@ sel($("#subj"), D.order.map(k => [k, cl(k)])); sel($("#fSvc"), SVC);
 const fillSubj = () => { const was = $("#fSubj").value, ks = $("#fSvc").value === "recorded" ? D.order : allCourses; sel($("#fSubj"), ks.map(k => [k, cl(k)])); if (ks.includes(was)) $("#fSubj").value = was; };
 fillSubj();
 sel($("#fPkg"), D.packages.map(p => [p.id, p.name]));
-/* تاريخ الامتحان: من النهارده لحد ٦ شهور */
+/* تاريخ الاختبار: من النهارده لحد ٦ شهور */
 { const iso = n => { const d = new Date(Date.now() + n * 864e5); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }; $("#fExamDate").min = iso(0); $("#fExamDate").max = iso(180); }
 $("#cRate").textContent = ar(rate("private"));
 $("#offerbar").innerHTML = M.offerOn ? `🔥 <b>${esc(M.offerName || "عرض الفاينل")}: خصم ${ar(M.offerPct || 50)}٪ على الميتنجات.</b> خاص ${ar(M.private.offer)} ر.س للساعة بدل ${ar(M.private.full)}، وجماعي ${ar(M.group.offer)} ر.س للساعة للطالب بدل ${ar(M.group.full)}.` : "";
@@ -114,8 +114,8 @@ function render(){
   const per = Math.ceil((st.pkg === "final" ? fin : all) / d);
   const nights = d === 1 ? "ليلة واحدة" : d === 2 ? "ليلتين" : `${ar(d)} ${d > 10 ? "ليلة" : "ليالي"}`;
   $("#a1").textContent = st.pkg === "final"
-    ? `أيوه. ركّز على ${course().has ? "حل الامتحانات" : "بنوك الأسئلة ومراجعة الفاينل"}: ${hm(per)} فيديو كل ليلة، وسيب وقت للحل.`
-    : per > 240 ? `صعب تلحق الكل في ${nights}. خد باقة الفاينل وركّز على حل الامتحانات.`
+    ? `أيوه. ركّز على ${course().has ? "حل الاختبارات" : "بنوك الأسئلة ومراجعة الفاينل"}: ${hm(per)} فيديو كل ليلة، وسيب وقت للحل.`
+    : per > 240 ? `صعب تلحق الكل في ${nights}. خد باقة الفاينل وركّز على حل الاختبارات.`
     : `أيوه. ${ar(hrs)} ساعة متقسّمة على ${nights}: ${hm(per)} فيديو كل ليلة، وسيب وقت للحل.`;
   $("#pTime").textContent = nights;
   $("#opts").innerHTML = D.packages.map((p,i) => { const pr = price(p.id), o = off();
@@ -139,9 +139,9 @@ function render(){
   </div>`).join("");
 
   /* الباقات */
-  $("#pkSub").textContent = d <= 3 ? `امتحانك ${dayTxt(d)}، فباقة الفاينل هي اللي هتلحقك.` : `امتحانك ${dayTxt(d)}، يعني لسه فيه وقت تفهم من الأول.`;
+  $("#pkSub").textContent = d <= 3 ? `اختبارك ${dayTxt(d)}، فباقة الفاينل هي اللي هتلحقك.` : `اختبارك ${dayTxt(d)}، يعني لسه فيه وقت تفهم من الأول.`;
   $("#pkList").innerHTML = D.packages.map((p,i) => { const pr = price(p.id), o = off();
-    const dif = p.id === "gold" ? `<p class="diff">بفرق ${ar(pr - price("full"))} ر.س بس عن الكورس كامل: لايف زيادة + حد تسأله لحد الامتحان</p>` : "";
+    const dif = p.id === "gold" ? `<p class="diff">بفرق ${ar(pr - price("full"))} ر.س بس عن الكورس كامل: لايف زيادة + حد تسأله لحد الاختبار</p>` : "";
     return `<div class="paper ${i % 2 ? "tilt2" : "tilt"}${p.id === st.pkg ? " reco" : ""}">${p.id === st.pkg ? '<span class="rec">اختيارك</span>' : ""}
     <h4>${letters[i]}) ${esc(p.name)}</h4><p style="margin:0;color:var(--muted)">${esc(p.note)}</p>
     <div class="pr">${ar(pr - o)} <small>ر.س${o ? ` بدل ${ar(pr)}` : ""}</small></div>
@@ -208,7 +208,7 @@ $("#bookForm").addEventListener("submit", e => {
   const name = cut(data.get("name"), 60), phone = cut(data.get("phone"), 16);
   if (name.length < 2) { err.textContent = "اكتب اسمك."; $("#fName").focus(); return; }
   const svc = data.get("service") || "recorded", file0 = f.file && f.file.files[0];
-  if (!file0 && cut(data.get("note"), 1000).length < 4) { err.textContent = "ارفع المنهج أو اكتب الفصول اللي عليك، عشان نعرف نشرح إيه."; $("#fNote").focus(); return; }
+  if (!file0 && cut(data.get("note"), 1000).length < 4) { err.textContent = "ارفع المنهج أو اكتب الفصول اللي عليك، عشان نعرف وش نشرح."; $("#fNote").focus(); return; }
   if (data.get("course") === "other" && cut(data.get("note"), 1000).length < 4) { err.textContent = "اكتب اسم المقرر وكوده في خانة المنهج."; $("#fNote").focus(); return; }
   if (!phoneOk(phone)) { err.textContent = "اكتب رقم جوال صحيح، مثلًا 05xxxxxxxx."; $("#fPhone").focus(); return; }
   const c = D.courses[data.get("course")], u = D.unis.find(x => x.id === data.get("uni")) || D.unis[0], p = D.packages.find(x => x.id === data.get("package"));
@@ -259,7 +259,7 @@ async function sendApi(v, f, g, tgUser){
     if (!j.ok) throw new Error(j.err || "x");
     try { localStorage.removeItem("sahra_last_order"); } catch(x) {}
     $("#nextTxt").innerHTML = `<b>وصلنا طلبك ✓ رقم ${esc(v.order)}</b><br>هنكلمك على ${v.contact === "whatsapp" ? "واتساب" : "تليجرام"} ${esc(C.replyPromise)}، بالخطة والسعر وبيانات التحويل البنكي.`;
-    g.href = wa(`السلام عليكم، بعت طلب رقم ${v.order} من الموقع`); g.textContent = "عايز أسرع؟ كلّمنا واتساب";
+    g.href = wa(`السلام عليكم، بعت طلب رقم ${v.order} من الموقع`); g.textContent = "تبغى أسرع؟ كلّمنا واتساب";
     $("#upForm").hidden = true; const ph = $("#payHint"); ph.innerHTML = ph.innerHTML.replace(/، أو ارفعه من هنا:$/, ".");
     $("#next").hidden = false; btn.textContent = "اتبعت ✓";
     $("#next").scrollIntoView({ behavior: "smooth", block: "center" });
