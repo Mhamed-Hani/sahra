@@ -28,12 +28,12 @@ const M = C.meetings || { private: { full: 60 }, group: { full: 40, max: 6 } };
 const rate = k => M.offerOn ? M[k].offer : M[k].full;
 const SVC = [
   ["recorded", "شرح مسجّل جاهز (باقة)"],
-  ["private", "ميتنج خاص لوحدك (بالساعة)"],
+  ["private", "ميتنج خاص لك لحالك (بالساعة)"],
   ["custom", "نسجّلك الجزء اللي عليك شرح"],
   ["group", `ميتنج جماعي (${ar(M.group.max || 6)} بحد أقصى · بالساعة)`]
 ];
 const svcName = k => (SVC.find(x => x[0] === k) || SVC[0])[1];
-const cl = k => { const c = D.courses[k]; return c ? `${c.name}${c.code ? " · " + c.code : ""}` : "مقرر تاني (اكتبه في المنهج)"; };
+const cl = k => { const c = D.courses[k]; return c ? `${c.name}${c.code ? " · " + c.code : ""}` : "مقرر ثاني (اكتبه في المنهج)"; };
 const allCourses = [...D.order, ...(D.soon || []), "other"];
 const uni = () => D.unis.find(x => x.id === st.u), course = () => D.courses[st.c];
 const pkg = () => D.packages.find(x => x.id === st.pkg);
@@ -43,15 +43,15 @@ const price = id => course().prices[id];
 const wa = t => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t)}`;
 const letters = ["أ","ب","ج"];
 const ring = "M18 30C10 8 120 2 300 6c160 3 260 6 262 24 2 20-150 26-300 24C120 52 20 50 14 34";
-const dayTxt = d => ({1:"بكرة",2:"بعد يومين",3:"بعد ٣ أيام",6:"بعد أسبوع تقريبًا",14:"بعد أكتر من أسبوع"})[d];
+const dayTxt = d => ({1:"بكرة",2:"بعد يومين",3:"بعد ٣ أيام",6:"بعد أسبوع تقريبًا",14:"بعد أكثر من أسبوع"})[d];
 
-/* لأقرب نص ساعة، وأقل من كده بالدقايق */
-function hm(m){ if (m < 25) { const k = Math.max(5, Math.round(m / 5) * 5); return `${ar(k)} ${k > 10 ? "دقيقة" : "دقايق"}`; } const q = Math.round(m/30), h = Math.floor(q/2), half = q % 2 === 1; const H = h===0?"":h===1?"ساعة":h===2?"ساعتين":`${ar(h)} ساعات`; return half ? (H ? H+" ونص" : "نص ساعة") : (H||"ساعة"); }
+/* لأقرب نص ساعة، وأقل من كده بالدقائق */
+function hm(m){ if (m < 25) { const k = Math.max(5, Math.round(m / 5) * 5); return `${ar(k)} ${k > 10 ? "دقيقة" : "دقائق"}`; } const q = Math.round(m/30), h = Math.floor(q/2), half = q % 2 === 1; const H = h===0?"":h===1?"ساعة":h===2?"ساعتين":`${ar(h)} ساعات`; return half ? (H ? H+" ونص" : "نص ساعة") : (H||"ساعة"); }
 function chapters(){ const g = uni().g; return course().chapters.filter(ch => !ch.only || ch.only === g); }
 
 /* ثابت */
 const sel = (el, items) => el.innerHTML = items.map(([v,t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
-sel($("#uni"), D.unis.map(u => [u.id, u.name])); sel($("#fUni"), [["", "اختار جامعتك"], ...D.unis.map(u => [u.id, u.name])]);
+sel($("#uni"), D.unis.map(u => [u.id, u.name])); sel($("#fUni"), [["", "اختر جامعتك"], ...D.unis.map(u => [u.id, u.name])]);
 sel($("#subj"), D.order.map(k => [k, cl(k)])); sel($("#fSvc"), SVC);
 { const s0 = qs.get("s"); if (SVC.some(x => x[0] === s0)) $("#fSvc").value = s0; }
 const fillSubj = () => { const was = $("#fSubj").value, ks = $("#fSvc").value === "recorded" ? D.order : allCourses; sel($("#fSubj"), ks.map(k => [k, cl(k)])); if (ks.includes(was)) $("#fSubj").value = was; };
@@ -67,10 +67,10 @@ const minRec = Math.min(...D.order.map(k => D.courses[k].prices.final));
 $("#offList").innerHTML = [
   { t: "شرح مسجّل جاهز", n: "ذاكر في الوقت اللي يناسبك", pr: `من ${ar(minRec)} <small>ر.س للمقرر</small>`,
     has: D.order.map(k => cl(k)).concat(["دروس مجانية كاملة تجربها قبل ما تدفع"]), go: "#pk", b: "شوف الباقات" },
-  { t: "منهجك إنت", n: "ارفع الجزء اللي عليك ونشرحه لك", pr: prTag("private"), badge: "ميتنج خاص",
-    has: ["ارفع المنهج أو الفصول اللي عليك (PDF أو صورة)", "نسجّلهولك شرح، أو نعمل معاك ميتنج خاص أو أكتر لحد ما تخلّصه", `أي مقرر رياضيات في طيبة، زي ${D.courses.business ? D.courses.business.code + " " + D.courses.business.name : "رياضيات الأعمال"}`], go: "#book", s: "private", b: "ارفع منهجك واحجز" },
+  { t: "منهجك أنت", n: "ارفع الجزء اللي عليك ونشرحه لك", pr: prTag("private"), badge: "ميتنج خاص",
+    has: ["ارفع المنهج أو الفصول اللي عليك (PDF أو صورة)", "نسجّله لك شرح، أو نسوي معك ميتنج خاص أو أكثر لين تخلّصه", `أي مقرر رياضيات في طيبة، زي ${D.courses.business ? D.courses.business.code + " " + D.courses.business.name : "رياضيات الأعمال"}`], go: "#book", s: "private", b: "ارفع منهجك واحجز" },
   { t: "ميتنج جماعي", n: `${ar(M.group.max || 6)} طلاب بحد أقصى من نفس المقرر`, pr: prTag("group"), badge: "أرخص من الخاص",
-    has: ["مكالمة فيديو لطلاب نفس المقرر", "سؤالك بيتجاوب لأن العدد صغير", "مراجعة الفاينل على منهجكم"], go: "#book", s: "group", b: "احجز مكانك" }
+    has: ["مكالمة فيديو لطلاب نفس المقرر", "سؤالك ينجاوب لأن العدد صغير", "مراجعة الفاينل على منهجكم"], go: "#book", s: "group", b: "احجز مكانك" }
 ].map((o, i) => `<div class="paper ${i % 2 ? "tilt2" : "tilt"}${i === 1 ? " reco" : ""}">${i === 1 ? '<span class="rec">الأنسب للفاينل</span>' : ""}
   <h4>${esc(o.t)}</h4><p style="margin:0;color:var(--muted)">${esc(o.n)}</p>${o.badge ? `<span class="badge">${esc(o.badge)}</span>` : ""}
   <div class="pr">${o.pr}</div><ul>${o.has.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
@@ -93,44 +93,44 @@ $("#freeList").innerHTML = freeOk.map((l, i) => {
   const cn = (D.courses[l.c] || {}).name || "";
   const play = l.local ? `<a class="free" href="#taste" data-play="1">شغّله هنا</a>` : "";
   return `<div class="fl-c"><span class="fl-n">${ar(i + 1)}</span><div><b>${esc(l.t)}</b><span>${esc(cn)}</span></div>`
-    + `<div class="fl-a">${play}${l.tg ? `<a class="free" href="https://t.me/${chan}/${l.tg}" target="_blank" rel="noopener">شوفه على تليجرام</a>` : `<span class="fl-soon">بينزل على تليجرام قريب</span>`}</div></div>`;
+    + `<div class="fl-a">${play}${l.tg ? `<a class="free" href="https://t.me/${chan}/${l.tg}" target="_blank" rel="noopener">شوفه على تليجرام</a>` : `<span class="fl-soon">ينزل على تليجرام قريب</span>`}</div></div>`;
 }).join("");
 $("#freeList").addEventListener("click", e => { if (!e.target.dataset.play) return; e.preventDefault(); const v = $("#freeVid"); if (v) { v.scrollIntoView({behavior:"smooth", block:"center"}); v.play().catch(()=>{}); } });
 if (C.whatsapp) { const w = $("#waFoot"); w.href = `https://wa.me/${C.whatsapp}`; w.hidden = false; $("#waBook").href = wa("السلام عليكم، أنا طالب في جامعة طيبة، مقرر MATH "); }
-$("#extras").textContent = (D.extras || []).length ? "إضافات: " + D.extras.map(([t,p]) => `${t} بـ ${ar(p)} ر.س`).join(" · ") : `محتاج جزء مش في الباقات؟ ميتنج خاص ${ar(rate("private"))} ر.س للساعة، أو جماعي ${ar(rate("group"))} ر.س للطالب.`;
+$("#extras").textContent = (D.extras || []).length ? "إضافات: " + D.extras.map(([t,p]) => `${t} بـ ${ar(p)} ر.س`).join(" · ") : `تحتاج جزء مو في الباقات؟ ميتنج خاص ${ar(rate("private"))} ر.س للساعة، أو جماعي ${ar(rate("group"))} ر.س للطالب.`;
 const order = (() => { const d = new Date(), p = n => String(n).padStart(2,"0"); return `SH-${p(d.getMonth()+1)}${p(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`; })();
 $("#oid").textContent = order; $("#fOrder").value = order;
 
-{ const s = qs.get("c"); if ((D.soon || []).includes(s)) { const b = $("#soonbar"); b.textContent = `${D.courses[s].name} لسه بتنزل قريب. علّم عليها في الاستمارة تحت وهنبلغك أول ما تجهز. اللي قدامك دلوقتي ${course().name}.`; b.classList.add("on"); } }
+{ const s = qs.get("c"); if ((D.soon || []).includes(s)) { const b = $("#soonbar"); b.textContent = `${D.courses[s].name} تنزل قريب. علّم عليها في الاستمارة تحت ونبلغك أول ما تجهز. اللي قدامك الحين ${course().name}.`; b.classList.add("on"); } }
 
 function render(){
   const c = course(), d = st.d, chs = chapters();
   if (st.auto) st.pkg = d <= 3 ? "final" : "full";
   const ready = chs.filter(ch => ch.status === "ready");
   const all = ready.reduce((s,ch) => s + ch.m, 0), fin = ready.filter(ch => ch.final).reduce((s,ch) => s + ch.m, 0);
-  const hrs = Math.floor(all / 30) / 2; // تقريب لتحت: منكتبش ساعات أكتر من الموجود
+  const hrs = Math.floor(all / 30) / 2; // تقريب لتحت: منكتبش ساعات أكثر من الموجود
   $("#title").textContent = `اختبار نهائي · ${c.name}`;
   $("#cHours").textContent = ar(hrs);
   const per = Math.ceil((st.pkg === "final" ? fin : all) / d);
   const nights = d === 1 ? "ليلة واحدة" : d === 2 ? "ليلتين" : `${ar(d)} ${d > 10 ? "ليلة" : "ليالي"}`;
   $("#a1").textContent = st.pkg === "final"
-    ? `أيوه. ركّز على ${course().has ? "حل الاختبارات" : "بنوك الأسئلة ومراجعة الفاينل"}: ${hm(per)} فيديو كل ليلة، وسيب وقت للحل.`
-    : per > 240 ? `صعب تلحق الكل في ${nights}. خد باقة الفاينل وركّز على حل الاختبارات.`
-    : `أيوه. ${ar(hrs)} ساعة متقسّمة على ${nights}: ${hm(per)} فيديو كل ليلة، وسيب وقت للحل.`;
+    ? `أيوه. ركّز على ${course().has ? "حل الاختبارات" : "بنوك الأسئلة ومراجعة الفاينل"}: ${hm(per)} فيديو كل ليلة، وخلّ وقت للحل.`
+    : per > 240 ? `صعب تلحق الكل في ${nights}. خذ باقة الفاينل وركّز على حل الاختبارات.`
+    : `أيوه. ${ar(hrs)} ساعة متقسّمة على ${nights}: ${hm(per)} فيديو كل ليلة، وخلّ وقت للحل.`;
   $("#pTime").textContent = nights;
   $("#opts").innerHTML = D.packages.map((p,i) => { const pr = price(p.id), o = off();
     return `<li><button type="button" data-id="${p.id}" aria-pressed="${p.id === st.pkg}">
     <span class="l">${letters[i]}</span><span class="n">${esc(p.name)}<small>${esc(p.note)}</small></span>
     <span class="p">${o ? `<s>${ar(pr)}</s>` : ""}${ar(pr - o)} <small>ر.س</small></span>
     <svg viewBox="0 0 580 60" preserveAspectRatio="none" aria-hidden="true"><path d="${ring}"/></svg>
-    ${p.id === st.pkg && st.auto ? '<span class="tip">الأنسب ليك</span>' : ""}</button></li>`; }).join("");
+    ${p.id === st.pkg && st.auto ? '<span class="tip">الأنسب لك</span>' : ""}</button></li>`; }).join("");
   $("#inc").innerHTML = `<ul>${has(pkg()).map(h => `<li>${esc(h)}</li>`).join("")}</ul>`;
   $("#gNum").textContent = ar(price(st.pkg) - off());
   $("#goTop").textContent = `سلّم الورقة واحجز ${pkg().name}`;
 
   /* المنهج */
   const max = Math.max(...chs.map(ch => ch.m), 1);
-  $("#sylSub").textContent = `${c.name} (${c.code || c.en}) لطلاب ${uni().name}. ${c.tag}. ولو دكتورك ماشي في جزء مختلف، ارفع منهجك ونشرحه لك.` + ((D.soon||[]).length ? ` (${(D.soon||[]).map(k => cl(k)).join("، ")}: الشرح المسجّل نازل قريب، ولحد ما ينزل ارفع منهجها واحجز ميتنج)` : "");
+  $("#sylSub").textContent = `${c.name} (${c.code || c.en}) لطلاب ${uni().name}. ${c.tag}. ولو دكتورك ماشي في جزء مختلف، ارفع منهجك ونشرحه لك.` + ((D.soon||[]).length ? ` (${(D.soon||[]).map(k => cl(k)).join("، ")}: الشرح المسجّل نازل قريب، ولين ما ينزل ارفع منهجها واحجز ميتنج)` : "");
   $("#sylList").innerHTML = chs.map((ch,i) => `<div class="ch${ch.final ? " fin" : ""}">
     <span class="num">${ar(i+1)}</span>
     <div><h4>${esc(ch.t)}</h4><p>${ch.l.map(esc).join(" · ")}</p></div>
@@ -139,9 +139,9 @@ function render(){
   </div>`).join("");
 
   /* الباقات */
-  $("#pkSub").textContent = d <= 3 ? `اختبارك ${dayTxt(d)}، فباقة الفاينل هي اللي هتلحقك.` : `اختبارك ${dayTxt(d)}، يعني لسه فيه وقت تفهم من الأول.`;
+  $("#pkSub").textContent = d <= 3 ? `اختبارك ${dayTxt(d)}، فباقة الفاينل هي اللي تلحقك.` : `اختبارك ${dayTxt(d)}، يعني لسه فيه وقت تفهم من الأول.`;
   $("#pkList").innerHTML = D.packages.map((p,i) => { const pr = price(p.id), o = off();
-    const dif = p.id === "gold" ? `<p class="diff">بفرق ${ar(pr - price("full"))} ر.س بس عن الكورس كامل: لايف زيادة + حد تسأله لحد الاختبار</p>` : "";
+    const dif = p.id === "gold" ? `<p class="diff">بفرق ${ar(pr - price("full"))} ر.س بس عن الكورس كامل: لايف زيادة + أحد تسأله لين الاختبار</p>` : "";
     return `<div class="paper ${i % 2 ? "tilt2" : "tilt"}${p.id === st.pkg ? " reco" : ""}">${p.id === st.pkg ? '<span class="rec">اختيارك</span>' : ""}
     <h4>${letters[i]}) ${esc(p.name)}</h4><p style="margin:0;color:var(--muted)">${esc(p.note)}</p>
     <div class="pr">${ar(pr - o)} <small>ر.س${o ? ` بدل ${ar(pr)}` : ""}</small></div>
@@ -155,7 +155,7 @@ function render(){
   else if (freeOk.some(l => l.c === st.c)) { t.href = "#freeList"; t.removeAttribute("target"); t.textContent = "شوف الدرس المجاني"; t.onclick = e => { e.preventDefault(); const f = $("#freeList"); if (f) f.scrollIntoView({behavior:"smooth", block:"center"}); }; t.removeAttribute("aria-disabled"); }
   else if (C.whatsapp) { t.onclick = null; t.href = wa(`السلام عليكم، أبغى الدرس المجاني لمادة ${c.name} (${uni().short})`); t.target = "_blank"; t.textContent = "اطلب الدرس المجاني"; t.removeAttribute("aria-disabled"); }
   else if (C.contactTg) { t.href = `https://t.me/${C.contactTg}`; t.target = "_blank"; t.rel = "noopener"; t.textContent = "اطلب الدرس المجاني على تليجرام"; t.removeAttribute("aria-disabled"); }
-  else { t.href = "#taste"; t.setAttribute("aria-disabled", "true"); t.textContent = "الدرس المجاني بينزل هنا قريب"; }
+  else { t.href = "#taste"; t.setAttribute("aria-disabled", "true"); t.textContent = "الدرس المجاني ينزل هنا قريب"; }
 
   /* الاستمارة */
   $("#fUni").value = st.u; if ([...$("#fSubj").options].some(o => o.value === st.c)) $("#fSubj").value = st.c; $("#fPkg").value = st.pkg; $("#fExam").value = dayTxt(d);
@@ -172,11 +172,11 @@ function formSum(){
   let rows = `<li><span>العرض</span><b>${esc(svcName(svc))}</b></li><li><span>المقرر</span><b>${esc(cl(k))}</b></li>`, tot = "", pr = "";
   if (rec) { pr = c.prices[p.id]; rows += `<li><span>الباقة</span><b>${esc(p.name)}</b></li>`; tot = `${ar(pr)} ر.س`; }
   else if (meet) { const r = rate(svc); rows += `<li><span>السعر</span><b>${ar(r)} ر.س للساعة${svc === "group" ? " للطالب" : ""}${M.offerOn ? ` بدل ${ar(M[svc].full)}` : ""}</b></li>`;
-    pr = mh ? r * mh : r; tot = mh ? `حوالي ${ar(r * mh)} ر.س (${ar(mh)} × ${ar(r)})` : `${ar(r)} ر.س للساعة، والساعات بنقدّرها معاك`; }
-  else { tot = "بنقولك السعر بعد ما نشوف الجزء، وقبل ما تدفع"; }
+    pr = mh ? r * mh : r; tot = mh ? `حوالي ${ar(r * mh)} ر.س (${ar(mh)} × ${ar(r)})` : `${ar(r)} ر.س للساعة، والساعات بنقدّرها معك`; }
+  else { tot = "نقول لك السعر بعد ما نشوف الجزء، وقبل ما تدفع"; }
   $("#fPrice").value = pr;
   $("#sum").innerHTML = rows + `<li class="tot"><span>المطلوب</span><b>${tot}</b></li>`;
-  $("#send").textContent = C.api ? "ابعت الطلب" : "كمّل التسجيل في الفورم";
+  $("#send").textContent = C.api ? "أرسل الطلب" : "كمّل التسجيل في الفورم";
   const cur = k, box = $("#fMore"), was = new Set([...box.querySelectorAll("input:checked")].map(x => x.value));
   box.innerHTML = [...D.order, ...(D.soon || [])].filter(x => x !== cur && D.courses[x]).map(x => `<label class="chk"><input type="checkbox" name="more" value="${x}"${was.has(x) ? " checked" : ""}> ${esc(cl(x))}</label>`).join("");
   $("#fMoreBox").hidden = !rec;
@@ -216,9 +216,9 @@ $("#bookForm").addEventListener("submit", e => {
   const pkgTxt = svc === "recorded" ? p.name : meet ? `${svcName(svc)} · ${rate(svc)} ر.س/ساعة${M.offerOn ? " (" + (M.offerName || "عرض الفاينل") + ")" : ""} · ${mh ? mh + " ساعة تقريبًا" : "الساعات مش محددة"}` : svcName(svc);
   const v = {
     order: data.get("order"), name, phone, tg: cut(data.get("tg"), 33).replace(/^@?/, "@").replace(/^@$/, ""),
-    uni: u.name, college: cut(data.get("college"), 60), course: c ? `${c.name} (${c.code || c.en})` : "مقرر تاني", package: pkgTxt, service: svc, meetHours: mh || "",
+    uni: u.name, college: cut(data.get("college"), 60), course: c ? `${c.name} (${c.code || c.en})` : "مقرر ثاني", package: pkgTxt, service: svc, meetHours: mh || "",
     code: clean(data.get("code")), price: data.get("price"), exam: (data.get("examDate") ? data.get("examDate") + " · " : "") + data.get("exam"),
-    note: cut([svc !== "recorded" ? "[" + svcName(svc) + "]" : "", cut(data.get("note"), 300), C.api || svc !== "recorded" ? "" : "ساعات في اليوم: " + cut(data.get("hours"), 2), C.api || !data.getAll("more").length ? "" : "مواد تانية: " + data.getAll("more").map(k => (D.courses[k] || {}).name).join("، "), utm ? "[المصدر: " + utm + "]" : ""].filter(Boolean).join("\n"), 400),
+    note: cut([svc !== "recorded" ? "[" + svcName(svc) + "]" : "", cut(data.get("note"), 300), C.api || svc !== "recorded" ? "" : "ساعات في اليوم: " + cut(data.get("hours"), 2), C.api || !data.getAll("more").length ? "" : "مواد ثانية: " + data.getAll("more").map(k => (D.courses[k] || {}).name).join("، "), utm ? "[المصدر: " + utm + "]" : ""].filter(Boolean).join("\n"), 400),
     needs: cut(data.get("note"), 1000), hours: +data.get("hours") || "", examIso: /^\d{4}-\d{2}-\d{2}$/.test(data.get("examDate") || "") ? data.get("examDate") : "", contact: data.get("contact") === "whatsapp" || !cut(data.get("tg"), 33).replace(/^@/, "") ? "whatsapp" : "telegram",
     more: data.getAll("more").map(k => (D.courses[k] || {}).name).filter(Boolean).join("، "), src: utm || (ref ? "distributor" : "direct")
   };
@@ -234,14 +234,14 @@ $("#bookForm").addEventListener("submit", e => {
     const q = new URLSearchParams({ usp: "pp_url" });
     for (const k in E) if (v[k]) q.set(E[k], v[k]);
     g.href = `${F.url}?${q}`; g.textContent = "افتح الفورم واضغط إرسال";
-    $("#nextTxt").innerHTML = "<b>خطوة أخيرة:</b> اضغط الزرار ده، هيفتحلك فورم جوجل متعبّي ببياناتك. راجعها واضغط <b>إرسال</b> هناك عشان طلبك يتسجل.";
+    $("#nextTxt").innerHTML = "<b>خطوة أخيرة:</b> اضغط هالزر، يفتح لك نموذج جوجل معبّى ببياناتك. راجعها واضغط <b>إرسال</b> هناك عشان ينسجل طلبك.";
   } else {
     const msg = `السلام عليكم، أبغى أحجز:\nرقم الطلب: ${v.order}\nالاسم: ${v.name}\nالجوال: ${v.phone}\n${v.course}\n${v.uni}${v.college ? " · " + v.college : ""}\n${v.package}: ${v.price} ريال\nكود: ${v.code || "-"}\n${v.note}`;
-    g.href = wa(msg); g.textContent = "ابعت الطلب على واتساب";
-    $("#nextTxt").innerHTML = "<b>خطوة أخيرة:</b> طلبك اتنسخ. اضغط الزرار وابعته في رسالة (الصق) عشان يتسجل.";
+    g.href = wa(msg); g.textContent = "أرسل الطلب على واتساب";
+    $("#nextTxt").innerHTML = "<b>خطوة أخيرة:</b> طلبك انتسخ. اضغط الزر وأرسله في رسالة (الصق) عشان ينسجل.";
     try { navigator.clipboard && navigator.clipboard.writeText(msg); } catch(x) {}
   }
-  $("#next").hidden = false; $("#send").textContent = "اتجهّز طلبك ✓";
+  $("#next").hidden = false; $("#send").textContent = "طلبك جاهز ✓";
   $("#next").scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
@@ -249,8 +249,8 @@ $("#bookForm").addEventListener("submit", e => {
 const b64 = file => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(file); });
 async function sendApi(v, f, g, tgUser){
   const err = $("#err"), btn = $("#send"), file = f.file && f.file.files[0];
-  if (file && file.size > 8 * 1024 * 1024) { err.textContent = "الملف أكبر من ٨ ميجا. ابعته بعدين على تليجرام."; return; }
-  btn.disabled = true; btn.textContent = "بيتبعت...";
+  if (file && file.size > 8 * 1024 * 1024) { err.textContent = "الملف أكبر من ٨ ميجا. أرسله بعدين على واتساب سهرة."; return; }
+  btn.disabled = true; btn.textContent = "جاري الإرسال...";
   try {
     const body = Object.assign({}, v, { bot: f.bot ? f.bot.value : "", exam: v.examIso || v.exam });
     if (file) body.file = { name: file.name, type: file.type, data: await b64(file) };
@@ -258,14 +258,14 @@ async function sendApi(v, f, g, tgUser){
     const j = await r.json();
     if (!j.ok) throw new Error(j.err || "x");
     try { localStorage.removeItem("sahra_last_order"); } catch(x) {}
-    $("#nextTxt").innerHTML = `<b>وصلنا طلبك ✓ رقم ${esc(v.order)}</b><br>هنكلمك على ${v.contact === "whatsapp" ? "واتساب" : "تليجرام"} ${esc(C.replyPromise)}، بالخطة والسعر وبيانات التحويل البنكي.`;
-    g.href = wa(`السلام عليكم، بعت طلب رقم ${v.order} من الموقع`); g.textContent = "تبغى أسرع؟ كلّمنا واتساب";
+    $("#nextTxt").innerHTML = `<b>وصلنا طلبك ✓ رقم ${esc(v.order)}</b><br>نكلمك على ${v.contact === "whatsapp" ? "واتساب" : "تليجرام"} ${esc(C.replyPromise)}، بالخطة والسعر وبيانات التحويل البنكي.`;
+    g.href = wa(`السلام عليكم، أرسلت طلب رقم ${v.order} من الموقع`); g.textContent = "تبغى أسرع؟ كلّمنا واتساب";
     $("#upForm").hidden = true; const ph = $("#payHint"); ph.innerHTML = ph.innerHTML.replace(/، أو ارفعه من هنا:$/, ".");
-    $("#next").hidden = false; btn.textContent = "اتبعت ✓";
+    $("#next").hidden = false; btn.textContent = "انرسل ✓";
     $("#next").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (x) {
-    btn.disabled = false; btn.textContent = "ابعت الطلب";
-    err.textContent = "حصلت مشكلة في الإرسال. جرّب تاني، أو ابعتلنا رقم الطلب " + v.order + " على واتساب سهرة +" + C.whatsapp + ".";
+    btn.disabled = false; btn.textContent = "أرسل الطلب";
+    err.textContent = "صارت مشكلة في الإرسال. جرّب مرة ثانية، أو أرسل لنا رقم الطلب " + v.order + " على واتساب سهرة +" + C.whatsapp + ".";
   }
 }
 
