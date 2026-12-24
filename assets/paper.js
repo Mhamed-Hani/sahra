@@ -172,7 +172,7 @@ function formSum(){
   let rows = `<li><span>العرض</span><b>${esc(svcName(svc))}</b></li><li><span>المقرر</span><b>${esc(cl(k))}</b></li>`, tot = "", pr = "";
   if (rec) { pr = c.prices[p.id]; rows += `<li><span>الباقة</span><b>${esc(p.name)}</b></li>`; tot = `${ar(pr)} ر.س`; }
   else if (meet) { const r = rate(svc); rows += `<li><span>السعر</span><b>${ar(r)} ر.س للساعة${svc === "group" ? " للطالب" : ""}${M.offerOn ? ` بدل ${ar(M[svc].full)}` : ""}</b></li>`;
-    pr = mh ? r * mh : r; tot = mh ? `حوالي ${ar(r * mh)} ر.س (${ar(mh)} × ${ar(r)})` : `${ar(r)} ر.س للساعة، والساعات بنقدّرها معك`; }
+    pr = mh ? r * mh : ""; tot = mh ? `حوالي ${ar(r * mh)} ر.س (${ar(mh)} × ${ar(r)})` : `${ar(r)} ر.س للساعة، والساعات بنقدّرها معك`; }
   else { tot = "نقول لك السعر بعد ما نشوف الجزء، وقبل ما تدفع"; }
   $("#fPrice").value = pr;
   $("#sum").innerHTML = rows + `<li class="tot"><span>المطلوب</span><b>${tot}</b></li>`;
@@ -199,6 +199,9 @@ $("#trialBtn").addEventListener("click", e => { if (e.currentTarget.getAttribute
    السعر والخصم هنا للعرض بس: المراجعة والتأكيد بيحصلوا في الشيت (الكود لازم يكون في قايمة المناديب، والإيصال لازم يطابق السعر). */
 const F = C.form || {}, E = F.entries || {};
 const phoneOk = v => /^(\+?9665\d{8}|05\d{8}|5\d{8}|\+?\d{10,15})$/.test(v.replace(/[\s-]/g, ""));
+/* نفس حدود السيرفر (Code.gs). ملف أكبر أو نوع تاني: الطلب يتسجل عادي والملف ييجي على واتساب */
+const MAX_FILE = 8 * 1024 * 1024, OK_FILE = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic"];
+const fileOk = x => x.size <= MAX_FILE && OK_FILE.includes(x.type);
 const cut = (v, n) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 $("#bookForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -213,12 +216,13 @@ $("#bookForm").addEventListener("submit", e => {
   if (!phoneOk(phone)) { err.textContent = "اكتب رقم جوال صحيح، مثلًا 05xxxxxxxx."; $("#fPhone").focus(); return; }
   const c = D.courses[data.get("course")], u = D.unis.find(x => x.id === data.get("uni")) || D.unis[0], p = D.packages.find(x => x.id === data.get("package"));
   const meet = svc === "private" || svc === "group", mh = +data.get("meetHours") || 0;
-  const pkgTxt = svc === "recorded" ? p.name : meet ? `${svcName(svc)} · ${rate(svc)} ر.س/ساعة${M.offerOn ? " (" + (M.offerName || "عرض الفاينل") + ")" : ""} · ${mh ? mh + " ساعة تقريبًا" : "الساعات مش محددة"}` : svcName(svc);
+  /* السيرفر بيقص الباقة على ٤٠ حرف، ورسايل الدفع في الشيت بتعرف العرض من أول كلمة ("ميتنج" / "نسجّلك"): ما تغيّرهاش */
+  const pkgTxt = svc === "recorded" ? p.name : meet ? (svc === "group" ? "ميتنج جماعي" : "ميتنج خاص") + (mh ? ` · ${$("#fMH").selectedOptions[0].text} × ${rate(svc)} ر.س` : ` · ${rate(svc)} ر.س للساعة`) : svcName(svc);
   const v = {
     order: data.get("order"), name, phone, tg: cut(data.get("tg"), 33).replace(/^@?/, "@").replace(/^@$/, ""),
     uni: u.name, college: cut(data.get("college"), 60), course: c ? `${c.name} (${c.code || c.en})` : "مقرر ثاني", package: pkgTxt, service: svc, meetHours: mh || "",
     code: clean(data.get("code")), price: data.get("price"), exam: (data.get("examDate") ? data.get("examDate") + " · " : "") + data.get("exam"),
-    note: cut([svc !== "recorded" ? "[" + svcName(svc) + "]" : "", cut(data.get("note"), 300), C.api || svc !== "recorded" ? "" : "ساعات في اليوم: " + cut(data.get("hours"), 2), C.api || !data.getAll("more").length ? "" : "مواد ثانية: " + data.getAll("more").map(k => (D.courses[k] || {}).name).join("، "), utm ? "[المصدر: " + utm + "]" : ""].filter(Boolean).join("\n"), 400),
+    note: cut([file0 && !fileOk(file0) ? "[ملفه ما انرفع، يرسله واتساب: " + cut(file0.name, 60) + "]" : "", svc !== "recorded" ? "[" + svcName(svc) + "]" : "", cut(data.get("note"), 300), C.api || svc !== "recorded" ? "" : "ساعات في اليوم: " + cut(data.get("hours"), 2), C.api || !data.getAll("more").length ? "" : "مواد ثانية: " + data.getAll("more").map(k => (D.courses[k] || {}).name).join("، "), utm ? "[المصدر: " + utm + "]" : ""].filter(Boolean).join("\n"), 400),
     needs: cut(data.get("note"), 1000), hours: +data.get("hours") || "", examIso: /^\d{4}-\d{2}-\d{2}$/.test(data.get("examDate") || "") ? data.get("examDate") : "", contact: data.get("contact") === "whatsapp" || !cut(data.get("tg"), 33).replace(/^@/, "") ? "whatsapp" : "telegram",
     more: data.getAll("more").map(k => (D.courses[k] || {}).name).filter(Boolean).join("، "), src: utm || (ref ? "distributor" : "direct")
   };
@@ -236,7 +240,7 @@ $("#bookForm").addEventListener("submit", e => {
     g.href = `${F.url}?${q}`; g.textContent = "افتح الفورم واضغط إرسال";
     $("#nextTxt").innerHTML = "<b>خطوة أخيرة:</b> اضغط هالزر، يفتح لك نموذج جوجل معبّى ببياناتك. راجعها واضغط <b>إرسال</b> هناك عشان ينسجل طلبك.";
   } else {
-    const msg = `السلام عليكم، أبغى أحجز:\nرقم الطلب: ${v.order}\nالاسم: ${v.name}\nالجوال: ${v.phone}\n${v.course}\n${v.uni}${v.college ? " · " + v.college : ""}\n${v.package}: ${v.price} ريال\nكود: ${v.code || "-"}\n${v.note}`;
+    const msg = `السلام عليكم، أبغى أحجز:\nرقم الطلب: ${v.order}\nالاسم: ${v.name}\nالجوال: ${v.phone}\n${v.course}\n${v.uni}${v.college ? " · " + v.college : ""}\n${v.package}${v.price ? ": " + v.price + " ريال" : ""}\nكود: ${v.code || "-"}\n${v.note}`;
     g.href = wa(msg); g.textContent = "أرسل الطلب على واتساب";
     $("#nextTxt").innerHTML = "<b>خطوة أخيرة:</b> طلبك انتسخ. اضغط الزر وأرسله في رسالة (الصق) عشان ينسجل.";
     try { navigator.clipboard && navigator.clipboard.writeText(msg); } catch(x) {}
@@ -248,18 +252,17 @@ $("#bookForm").addEventListener("submit", e => {
 /* الإرسال لسيرفر سهرة (Apps Script) بدل فورم جوجل */
 const b64 = file => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(file); });
 async function sendApi(v, f, g, tgUser){
-  const err = $("#err"), btn = $("#send"), file = f.file && f.file.files[0];
-  if (file && file.size > 8 * 1024 * 1024) { err.textContent = "الملف أكبر من ٨ ميجا. أرسله بعدين على واتساب سهرة."; return; }
+  const err = $("#err"), btn = $("#send"), file = f.file && f.file.files[0], late = file && !fileOk(file);
   btn.disabled = true; btn.textContent = "جاري الإرسال...";
   try {
     const body = Object.assign({}, v, { bot: f.bot ? f.bot.value : "", exam: v.examIso || v.exam });
-    if (file) body.file = { name: file.name, type: file.type, data: await b64(file) };
+    if (file && !late) body.file = { name: file.name, type: file.type, data: await b64(file) };
     const r = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
     const j = await r.json();
     if (!j.ok) throw new Error(j.err || "x");
     try { localStorage.removeItem("sahra_last_order"); } catch(x) {}
-    $("#nextTxt").innerHTML = `<b>وصلنا طلبك ✓ رقم ${esc(v.order)}</b><br>نكلمك على ${v.contact === "whatsapp" ? "واتساب" : "تليجرام"} ${esc(C.replyPromise)}، بالخطة والسعر وبيانات التحويل البنكي.`;
-    g.href = wa(`السلام عليكم، أرسلت طلب رقم ${v.order} من الموقع`); g.textContent = "تبغى أسرع؟ كلّمنا واتساب";
+    $("#nextTxt").innerHTML = `<b>وصلنا طلبك ✓ رقم ${esc(v.order)}</b><br>نكلمك على ${v.contact === "whatsapp" ? "واتساب" : "تليجرام"} ${esc(C.replyPromise)}، بالخطة والسعر وبيانات التحويل البنكي.${late ? `<br><b>باقي ملفك:</b> ${file.size > MAX_FILE ? "أكبر من ٨ ميجا" : "مو PDF ولا صورة"}، فما انرفع مع الطلب. أرسله لنا على واتساب من هالزر.` : ""}`;
+    g.href = wa(`السلام عليكم، أرسلت طلب رقم ${v.order} من الموقع${late ? "، وهذا ملف المنهج:" : ""}`); g.textContent = late ? "أرسل الملف على واتساب" : "تبغى أسرع؟ كلّمنا واتساب";
     $("#upForm").hidden = true; const ph = $("#payHint"); ph.innerHTML = ph.innerHTML.replace(/، أو ارفعه من هنا:$/, ".");
     $("#next").hidden = false; btn.textContent = "انرسل ✓";
     $("#next").scrollIntoView({ behavior: "smooth", block: "center" });
