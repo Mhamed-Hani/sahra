@@ -66,7 +66,7 @@ const prTag = k => `${ar(rate(k))} <small>ر.س للساعة${k === "group" ? " 
 const minRec = Math.min(...D.order.map(k => D.courses[k].prices.final));
 $("#offList").innerHTML = [
   { t: "شرح مسجّل جاهز", n: "ذاكر في الوقت اللي يناسبك", pr: `من ${ar(minRec)} <small>ر.س للمقرر</small>`,
-    has: D.order.map(k => cl(k)).concat(["دروس مجانية كاملة تجربها قبل ما تدفع"]), go: "#pk", b: "شوف الباقات" },
+    has: D.order.map(k => cl(k)).concat(["فيديو تجريبي من ملفاتك قبل ما تقرر"]), go: "#pk", b: "شوف الباقات" },
   { t: "منهجك أنت", n: "ارفع الجزء اللي عليك ونشرحه لك", pr: prTag("private"), badge: "ميتنج خاص",
     has: ["ارفع المنهج أو الفصول اللي عليك (PDF أو صورة)", "نسجّله لك شرح، أو نسوي معك ميتنج خاص أو أكثر لين تخلّصه", `أي مقرر رياضيات في طيبة، زي ${D.courses.business ? D.courses.business.code + " " + D.courses.business.name : "رياضيات الأعمال"}`], go: "#book", s: "private", b: "ارفع منهجك واحجز" },
   { t: "ميتنج جماعي", n: `${ar(M.group.max || 6)} طلاب بحد أقصى من نفس المقرر`, pr: prTag("group"), badge: "أرخص من الخاص",
@@ -83,19 +83,6 @@ $("#tName").textContent = D.teacher.name; $("#tLine").textContent = D.teacher.li
 $("#facts").innerHTML = D.teacher.facts.map(([a,b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
 $("#faqList").innerHTML = D.faq.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
 if (!C.api) { const fl = $("#fFile"); if (fl) { fl.hidden = true; const lb = document.querySelector('label[for="fFile"]'); if (lb) lb.hidden = true; } }
-/* الدروس المجانية: نفس بوستات قناة تليجرام */
-const chan = C.telegram || "sahra_math";
-$("#tgAll").href = `https://t.me/${chan}`;
-const freeOk = (C.freeLessons || []).filter(l => l.tg || l.local);
-document.querySelectorAll(".freeN").forEach(el => el.textContent = ar(freeOk.length));
-{ const cs = [...new Set(freeOk.map(l => (D.courses[l.c] || {}).name).filter(Boolean))]; const fs = $("#freeSubj"); if (fs && cs.length) fs.textContent = "من " + (cs.length > 1 ? cs.slice(0, -1).join("، ") + " و" + cs[cs.length - 1] : cs[0]); }
-$("#freeList").innerHTML = freeOk.map((l, i) => {
-  const cn = (D.courses[l.c] || {}).name || "";
-  const play = l.local ? `<a class="free" href="#taste" data-play="1">شغّله هنا</a>` : "";
-  return `<div class="fl-c"><span class="fl-n">${ar(i + 1)}</span><div><b>${esc(l.t)}</b><span>${esc(cn)}</span></div>`
-    + `<div class="fl-a">${play}${l.tg ? `<a class="free" href="https://t.me/${chan}/${l.tg}" target="_blank" rel="noopener">شوفه على تليجرام</a>` : `<span class="fl-soon">ينزل على تليجرام قريب</span>`}</div></div>`;
-}).join("");
-$("#freeList").addEventListener("click", e => { if (!e.target.dataset.play) return; e.preventDefault(); const v = $("#freeVid"); if (v) { v.scrollIntoView({behavior:"smooth", block:"center"}); v.play().catch(()=>{}); } });
 if (C.whatsapp) { const w = $("#waFoot"); w.href = `https://wa.me/${C.whatsapp}`; w.hidden = false; $("#waBook").href = wa("السلام عليكم، أنا طالب في جامعة طيبة، مقرر MATH "); }
 $("#extras").textContent = (D.extras || []).length ? "إضافات: " + D.extras.map(([t,p]) => `${t} بـ ${ar(p)} ر.س`).join(" · ") : `تحتاج جزء مو في الباقات؟ ميتنج خاص ${ar(rate("private"))} ر.س للساعة، أو جماعي ${ar(rate("group"))} ر.س للطالب.`;
 const order = (() => { const d = new Date(), p = n => String(n).padStart(2,"0"); return `SH-${p(d.getMonth()+1)}${p(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`; })();
@@ -148,15 +135,6 @@ function render(){
     <ul>${has(p).map(h => `<li>${esc(h)}</li>`).join("")}</ul>${dif}
     <div class="foot"><a class="go" href="#book" data-pick="${p.id}">احجز دي</a></div></div>`; }).join("");
 
-  /* الدرس المجاني */
-  const t = $("#trialBtn"), link = (C.trials || {})[st.c];
-  if (st.c === "math1" && $("#freeVid")) { t.href = "#taste"; t.removeAttribute("target"); t.textContent = "شغّل الدرس المجاني"; t.onclick = e => { e.preventDefault(); const v = $("#freeVid"); v.scrollIntoView({behavior:"smooth", block:"center"}); v.play().catch(()=>{}); }; t.removeAttribute("aria-disabled"); }
-  else if (link) { t.onclick = null; t.href = link; t.target = "_blank"; t.rel = "noopener"; t.textContent = "شوف الدرس المجاني"; t.removeAttribute("aria-disabled"); }
-  else if (freeOk.some(l => l.c === st.c)) { t.href = "#freeList"; t.removeAttribute("target"); t.textContent = "شوف الدرس المجاني"; t.onclick = e => { e.preventDefault(); const f = $("#freeList"); if (f) f.scrollIntoView({behavior:"smooth", block:"center"}); }; t.removeAttribute("aria-disabled"); }
-  else if (C.whatsapp) { t.onclick = null; t.href = wa(`السلام عليكم، أبغى الدرس المجاني لمادة ${c.name} (${uni().short})`); t.target = "_blank"; t.textContent = "اطلب الدرس المجاني"; t.removeAttribute("aria-disabled"); }
-  else if (C.contactTg) { t.href = `https://t.me/${C.contactTg}`; t.target = "_blank"; t.rel = "noopener"; t.textContent = "اطلب الدرس المجاني على تليجرام"; t.removeAttribute("aria-disabled"); }
-  else { t.href = "#taste"; t.setAttribute("aria-disabled", "true"); t.textContent = "الدرس المجاني ينزل هنا قريب"; }
-
   /* الاستمارة */
   $("#fUni").value = st.u; if ([...$("#fSubj").options].some(o => o.value === st.c)) $("#fSubj").value = st.c; $("#fPkg").value = st.pkg; $("#fExam").value = dayTxt(d);
   formSum();
@@ -193,7 +171,6 @@ $("#subj").onchange = e => { st.c = e.target.value; render(); };
 $("#days").onchange = e => { st.d = +e.target.value; st.auto = true; render(); };
 ["#fUni","#fSubj","#fPkg","#fMH"].forEach(s => $(s).addEventListener("change", formSum));
 $("#fSvc").addEventListener("change", svcChange);
-$("#trialBtn").addEventListener("click", e => { if (e.currentTarget.getAttribute("aria-disabled")) e.preventDefault(); });
 
 /* الحجز: الموقع بيجهّز الطلب، والتسجيل الفعلي بيحصل في فورم جوجل.
    السعر والخصم هنا للعرض بس: المراجعة والتأكيد بيحصلوا في الشيت (الكود لازم يكون في قايمة المناديب، والإيصال لازم يطابق السعر). */
@@ -261,7 +238,7 @@ async function sendApi(v, f, g, tgUser){
     const j = await r.json();
     if (!j.ok) throw new Error(j.err || "x");
     try { localStorage.removeItem("sahra_last_order"); } catch(x) {}
-    $("#nextTxt").innerHTML = `<b>وصلنا طلبك ✓ رقم ${esc(v.order)}</b><br>نكلمك على ${v.contact === "whatsapp" ? "واتساب" : "تليجرام"} ${esc(C.replyPromise)}، بالخطة والسعر وبيانات التحويل البنكي.${late ? `<br><b>باقي ملفك:</b> ${file.size > MAX_FILE ? "أكبر من ٨ ميجا" : "مو PDF ولا صورة"}، فما انرفع مع الطلب. أرسله لنا على واتساب من هالزر.` : ""}`;
+    $("#nextTxt").innerHTML = `<b>وصلنا طلبك ✓ رقم ${esc(v.order)}</b><br>نكلمك على ${v.contact === "whatsapp" ? "واتساب" : "تليجرام"} ${esc(C.replyPromise)}، ونتّفق على السعر، وبعدها نرسل لك فيديو تجريبي من ملفاتك.${late ? `<br><b>باقي ملفك:</b> ${file.size > MAX_FILE ? "أكبر من ٨ ميجا" : "مو PDF ولا صورة"}، فما انرفع مع الطلب. أرسله لنا على واتساب من هالزر.` : ""}`;
     g.href = wa(`السلام عليكم، أرسلت طلب رقم ${v.order} من الموقع${late ? "، وهذا ملف المنهج:" : ""}`); g.textContent = late ? "أرسل الملف على واتساب" : "تبغى أسرع؟ كلّمنا واتساب";
     $("#upForm").hidden = true; const ph = $("#payHint"); ph.innerHTML = ph.innerHTML.replace(/، أو ارفعه من هنا:$/, ".");
     $("#next").hidden = false; btn.textContent = "انرسل ✓";
