@@ -175,7 +175,9 @@ $("#fSvc").addEventListener("change", svcChange);
 /* الحجز: الموقع بيجهّز الطلب، والتسجيل الفعلي بيحصل في فورم جوجل.
    السعر والخصم هنا للعرض بس: المراجعة والتأكيد بيحصلوا في الشيت (الكود لازم يكون في قايمة المناديب، والإيصال لازم يطابق السعر). */
 const F = C.form || {}, E = F.entries || {};
-const phoneOk = v => /^(\+?9665\d{8}|05\d{8}|5\d{8}|\+?\d{10,15})$/.test(v.replace(/[\s-]/g, ""));
+/* الكيبورد العربي يكتب ٠٥٥، واللصق من جهات الاتصال يجيب علامات اتجاه مخفية: نحوّلها قبل الفحص والإرسال */
+const tel = v => String(v || "").replace(/[٠-٩۰-۹]/g, d => d.charCodeAt(0) & 15).replace(/[\s\-().\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").replace(/^00/, "+");
+const phoneOk = v => /^(\+?9665\d{8}|05\d{8}|5\d{8}|\+?\d{10,15})$/.test(v);
 /* نفس حدود السيرفر (Code.gs). ملف أكبر أو نوع تاني: الطلب يتسجل عادي والملف ييجي على واتساب */
 const MAX_FILE = 8 * 1024 * 1024, OK_FILE = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic"];
 const fileOk = x => x.size <= MAX_FILE && OK_FILE.includes(x.type);
@@ -185,7 +187,7 @@ $("#bookForm").addEventListener("submit", e => {
   const f = e.target, data = new FormData(f), err = $("#err");
   err.textContent = "";
   if (data.get("bot")) return;
-  const name = cut(data.get("name"), 60), phone = cut(data.get("phone"), 16);
+  const name = cut(data.get("name"), 60), phone = tel(data.get("phone"));
   if (name.length < 2) { err.textContent = "اكتب اسمك."; $("#fName").focus(); return; }
   const svc = data.get("service") || "recorded", file0 = f.file && f.file.files[0];
   if (!file0 && cut(data.get("note"), 1000).length < 4) { err.textContent = "ارفع المنهج أو اكتب الفصول اللي عليك، عشان نعرف وش نشرح."; $("#fNote").focus(); return; }
