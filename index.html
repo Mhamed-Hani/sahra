@@ -8,8 +8,8 @@
 <meta name="description" content="شرح رياضيات لطلاب جامعة طيبة: MATH 105 و243 و101. ارفع منهجك، نتّفق على السعر، وتشوف فيديو تجريبي من ملفاتك، وبعدها ميتنج أو مسجّل. عرض الفاينل: خصم ٥٠٪ على الميتنجات.">
 <meta name="theme-color" content="#0E1631">
 <meta property="og:title" content="سهرة · رياضيات طلاب جامعة طيبة">
-<meta property="og:description" content="ارفع منهجك، نتّفق على السعر، وتشوف فيديو تجريبي من ملفاتك. ميتنج خاص ٣٠ ر.س للساعة وجماعي ٢٠ في عرض الفاينل.">
-<meta property="og:image" content="https://mhamed-hani.github.io/sahra/img/og-taibah-3.jpg">
+<meta property="og:description" content="ارفع منهجك، وتشوف فيديو تجريبي من ملفاتك. شرح مسجّل أو ميتنج، وعرض خاص بمناسبة الفاينل.">
+<meta property="og:image" content="https://mhamed-hani.github.io/sahra/img/og-taibah-4.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:url" content="https://mhamed-hani.github.io/sahra/">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -33,7 +33,7 @@
         <p class="lead">فريق من المهندسين متخصص في شرح الرياضيات لطلاب الجامعة. ارفع منهجك، نتّفق على السعر، ونرسل لك فيديو تجريبي من ملفاتك، وبعدها تختار: ميتنج أو شرح مسجّل.</p>
         <div class="count">
           <div><b id="cHours">١٤</b><span>ساعة شرح جاهزة</span></div>
-          <div><b id="cRate">٣٠</b><span>ر.س الساعة · ميتنج خاص</span></div>
+          <div><b>٦</b><span>طلاب بحد أقصى · ميتنج جماعي</span></div>
         </div>
         <p class="refbar on offerbar" id="offerbar"></p>
         <p class="refbar on">📅 اختبارات مواد التخصص في جامعة طيبة <b>بدأت</b>. باقي لك اختبار رياضيات؟ ارفع الجزء اللي عليك الحين ونلحقه معك قبله.</p>
@@ -49,7 +49,7 @@
           </div>
           <div class="grade" aria-live="polite">
             <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M52 6C22 4 5 26 7 52c2 27 26 43 50 40 25-3 38-24 36-46C91 22 72 6 44 9"/></svg>
-            <span><b id="gNum">١٧٩</b>ر.س</span>
+            <span><b>؟</b>السعر</span>
           </div>
         </div>
         <table class="grid">
@@ -118,7 +118,7 @@
     <div class="in two">
       <div>
         <h2 class="sec-t">استمارة الحجز</h2>
-        <p class="sec-s">املاها في دقيقتين: ارفع الجزء اللي عليك من المنهج، واختر العرض، وقول لنا متى اختبارك. ما تدفع الحين.</p>
+        <p class="sec-s">ارفع الجزء اللي عليك، واكتب اسمك ورقمك، وبس. ما تدفع الحين.</p>
         <ul class="list">
           <li><span class="k">١</span><div><b>ارفع منهجك</b><span>PDF أو صورة للفصول اللي عليك، أو اكتبها لو ما عندك ملف. هذا اللي نشرح عليه.</span></div></li>
           <li><span class="k">٢</span><div><b>نتّفق على السعر</b><span>نكلمك على واتساب سهرة ونحدد السعر على الجزء اللي عليك.</span></div></li>
@@ -136,25 +136,15 @@
           <label for="fNote">أو اكتب الفصول اللي عليك <small>(وكود المقرر، وش اللي يركّز عليه دكتورك)</small></label>
           <textarea id="fNote" name="note" rows="3" maxlength="1000" placeholder="مثلًا: MATH 105 · فصل التكامل بالتعويض ومجموع ريمان"></textarea>
         </div>
-        <label for="fSvc">٢) العرض <small>(تقدر تغيّره بعد الفيديو التجريبي)</small></label>
-        <select id="fSvc" name="service"></select>
         <div class="row">
-          <div><label for="fName">الاسم</label><input id="fName" name="name" required maxlength="60" autocomplete="name" placeholder="اسمك"></div>
+          <div><label for="fSubj">٢) المقرر</label><select id="fSubj" name="course"></select></div>
+          <div><label for="fSvc">العرض <small>(تقدر تغيّره بعدين)</small></label><select id="fSvc" name="service"></select></div>
+        </div>
+        <div class="row">
+          <div><label for="fName">٣) الاسم</label><input id="fName" name="name" required maxlength="60" autocomplete="name" placeholder="اسمك"></div>
           <div><label for="fPhone">رقم الجوال (واتساب)</label><input id="fPhone" name="phone" required inputmode="tel" autocomplete="tel" dir="ltr" placeholder="05xxxxxxxx" maxlength="24"></div>
-          <div><label for="fTg">يوزر تليجرام (أسرع. لو ما عندك نكلمك واتساب)</label><input id="fTg" name="tg" dir="ltr" autocomplete="off" maxlength="33" placeholder="@username"></div>
-          <div hidden><label for="fUni">الجامعة</label><select id="fUni" name="uni"></select></div>
-          <div><label for="fCollege">الكلية / التخصص</label><input id="fCollege" name="college" maxlength="60" placeholder="مثلًا: السنة المشتركة · هندسة · علوم"></div>
-          <div><label for="fSubj">المقرر</label><select id="fSubj" name="course"></select></div>
-          <div id="pkgBox"><label for="fPkg">الباقة</label><select id="fPkg" name="package"></select></div>
-          <div id="mhBox" hidden><label for="fMH">كم ساعة تحتاج تقريبًا؟</label><select id="fMH" name="meetHours"><option value="1">ساعة</option><option value="2" selected>ساعتين</option><option value="3">٣ ساعات</option><option value="4">٤ ساعات</option><option value="5">٥ ساعات أو أكثر</option><option value="0">ما أدري، قدّروها أنتم</option></select></div>
         </div>
-        <label for="fExamDate">٣) تاريخ اختبار المادة بالضبط <small>(من بوابة طيبة)</small></label>
-        <input id="fExamDate" name="examDate" type="date">
-        <div class="row">
-          <div id="hBox"><label for="fHours">كم ساعة تقدر تذاكر في اليوم؟</label><select id="fHours" name="hours"><option value="1">ساعة أو أقل</option><option value="2" selected>ساعتين</option><option value="3">٣ ساعات</option><option value="4">٤ ساعات</option><option value="5">٥ ساعات أو أكثر</option></select></div>
-          <div><label for="fContact">نكلمك على</label><select id="fContact" name="contact"><option value="whatsapp">واتساب</option><option value="telegram">تليجرام</option></select></div>
-        </div>
-        <fieldset class="more" id="fMoreBox"><legend>مواد ثانية تبغى تذاكرها معنا؟ (اختياري)</legend><div id="fMore"></div></fieldset>
+        <div hidden><select id="fUni" name="uni"></select><select id="fPkg" name="package"></select></div>
         <input type="hidden" name="order" id="fOrder"><input type="hidden" name="price" id="fPrice"><input type="hidden" name="exam" id="fExam">
         <ul class="sum" id="sum"></ul>
         <p class="err" id="err" role="alert"></p>
