@@ -10,11 +10,10 @@ window.SAHRA = {
     contactTg: "", // التواصل كله على واتساب سهرة (قرار ١٥ ديسمبر)
     upload: {              // فورم رفع الإيصال والملفات (بيطلب تسجيل دخول جوجل، عشان كده منفصل عن الحجز)
       url: "https://docs.google.com/forms/d/e/1FAIpQLSe3VvszAet1C44xUdVyMGcmAm4aKwEEtZmaMQiYe2uhEF4gxg/viewform",
-      order: "entry.2104146583"   // تعديله: https://docs.google.com/forms/d/1ODx1jP16p6nuI8v1XcO3PJ11ydQpljfMXkFrPoKZOyw/edit
+      order: "entry.2104146583"
     }, // الحساب اللي الطالب بيبعت عليه الإيصال
     form: {                // فورم جوجل للحجز: url = لينك viewform، و entries = رقم كل خانة (entry.XXXX)
       url: "https://docs.google.com/forms/d/e/1FAIpQLSeoHR4yR9MrawrDlWHvE8xiXbHb942zI2qckZSbbK6REERxUA/viewform",
-      // تعديل الفورم: https://docs.google.com/forms/d/1oQzOyIfANklcdYPx8zNH4edO3D3zMU4Hc9g79iCZaQM/edit
       entries: { order: "entry.1338785541", name: "entry.577602776", phone: "entry.670695923", tg: "entry.619774789", uni: "entry.1601625834", college: "entry.641944654", course: "entry.1263059443", package: "entry.770376932", code: "entry.1283726799", price: "entry.766073937", exam: "entry.530395974", note: "entry.1439598814" }
     },
     api: "https://script.google.com/macros/s/AKfycbw-Ipw-X-NL9bZxSTolk1Mo8hpOsi0cC_s1vj3SKQN2RHagxvAJDDgpoqGChjFUY4t6/exec",               // لينك Apps Script (/exec) اللي بيستقبل الاستمارة من الموقع ويكتبها في الشيت. فاضي = الموقع يرجع لفورم جوجل القديم
