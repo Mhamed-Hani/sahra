@@ -20,26 +20,23 @@ const st = {
   u: D.unis.some(x => x.id === qs.get("u")) ? qs.get("u") : "taibah",
   c: D.order.includes(qs.get("c")) ? qs.get("c") : "math1",
   d: [1,2,3,6,14].includes(+qs.get("d")) ? +qs.get("d") : 6,
-  pkg: null, auto: true,
+  opt: null, auto: true,
   uSet: true  // سهرة لطلاب طيبة بس (٢١ ديسمبر)
 };
 /* الميتنجات بالساعة: السعر الأصلي، وسعر العرض لو شغال */
 const M = C.meetings || { private: { full: 60 }, group: { full: 40, max: 6 } };
 const rate = k => M.offerOn ? M[k].offer : M[k].full;
 const SVC = [
-  ["recorded", "شرح مسجّل جاهز (باقة)"],
-  ["private", "ميتنج خاص لك لحالك (بالساعة)"],
   ["custom", "نسجّلك الجزء اللي عليك شرح"],
+  ["private", "ميتنج خاص لك لحالك (بالساعة)"],
   ["group", `ميتنج جماعي (${ar(M.group.max || 6)} بحد أقصى · بالساعة)`]
 ];
 const svcName = k => (SVC.find(x => x[0] === k) || SVC[0])[1];
 const cl = k => { const c = D.courses[k]; return c ? `${c.name}${c.code ? " · " + c.code : ""}` : "مقرر ثاني (اكتبه في المنهج)"; };
 const allCourses = [...D.order, ...(D.soon || []), "other"];
 const uni = () => D.unis.find(x => x.id === st.u), course = () => D.courses[st.c];
-const pkg = () => D.packages.find(x => x.id === st.pkg);
+const opt = () => D.options.find(x => x.id === st.opt);
 const off = () => ref ? C.refDiscount : 0;
-const has = p => (course().has || {})[p.id] || p.has;
-const price = id => course().prices[id];
 const wa = t => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t)}`;
 const letters = ["أ","ب","ج"];
 const ring = "M18 30C10 8 120 2 300 6c160 3 260 6 262 24 2 20-150 26-300 24C120 52 20 50 14 34";
@@ -54,27 +51,23 @@ const sel = (el, items) => el.innerHTML = items.map(([v,t]) => `<option value="$
 sel($("#uni"), D.unis.map(u => [u.id, u.name])); sel($("#fUni"), [["", "اختر جامعتك"], ...D.unis.map(u => [u.id, u.name])]);
 sel($("#subj"), D.order.map(k => [k, cl(k)])); sel($("#fSvc"), SVC);
 { const s0 = qs.get("s"); if (SVC.some(x => x[0] === s0)) $("#fSvc").value = s0; }
-const fillSubj = () => { const was = $("#fSubj").value, ks = $("#fSvc").value === "recorded" ? D.order : allCourses; sel($("#fSubj"), ks.map(k => [k, cl(k)])); if (ks.includes(was)) $("#fSubj").value = was; };
-fillSubj();
-sel($("#fPkg"), D.packages.map(p => [p.id, p.name]));
+sel($("#fSubj"), allCourses.map(k => [k, cl(k)]));
 const ask = what => wa(`السلام عليكم، أنا طالب في جامعة طيبة. أبغى أعرف سعر ${what}.`);
 const askA = (what, label) => `<a href="${esc(ask(what))}" target="_blank" rel="noopener">${label || "اسأل عن السعر"}</a>`;
 $("#offerbar").innerHTML = M.offerOn ? `🔥 <b>${esc(M.offerName || "عرض الفاينل")}: خصم ${ar(M.offerPct || 50)}٪ على الميتنجات.</b> ${askA("الميتنج وعرض الفاينل")}` : "";
 if (!M.offerOn) $("#offerbar").classList.remove("on");
 const prTag = k => askA(k === "group" ? "الميتنج الجماعي" : "الميتنج الخاص");
 $("#offList").innerHTML = [
-  { t: "شرح مسجّل جاهز", n: "ذاكر في الوقت اللي يناسبك", pr: askA("الشرح المسجّل"),
-    has: D.order.map(k => cl(k)).concat(["فيديو تجريبي من ملفاتك قبل ما تقرر"]), go: "#pk", b: "شوف الباقات" },
-  { t: "منهجك أنت", n: "ارفع الجزء اللي عليك ونشرحه لك", pr: prTag("private"), badge: "ميتنج خاص",
-    has: ["ارفع المنهج أو الفصول اللي عليك (PDF أو صورة)", "نسجّله لك شرح، أو نسوي معك ميتنج خاص أو أكثر لين تخلّصه", `أي مقرر رياضيات في طيبة، زي ${D.courses.business ? D.courses.business.code + " " + D.courses.business.name : "رياضيات الأعمال"}`], go: "#book", s: "private", b: "ارفع منهجك واحجز" },
+  { t: "شرح مسجّل مجاني", n: "ذاكر في الوقت اللي يناسبك", pr: "مجاني",
+    has: D.order.map(k => cl(k)).concat(["ننزّله على يوتيوب مادة مادة"]), go: C.youtube, ext: true, b: "افتح يوتيوب" },
+  { t: "منهجك أنت", n: "ارفع الجزء اللي عليك ونشرحه لك", pr: askA("تسجيل مخصوص للجزء اللي عليّ"), badge: "تسجيل أو ميتنج خاص",
+    has: ["ارفع المنهج أو الفصول اللي عليك (PDF أو صورة)", "نسجّله لك شرح، أو نسوي معك ميتنج خاص أو أكثر لين تخلّصه", `أي مقرر رياضيات في طيبة، زي ${D.courses.business ? D.courses.business.code + " " + D.courses.business.name : "رياضيات الأعمال"}`], go: "#book", s: "custom", b: "ارفع منهجك واحجز" },
   { t: "ميتنج جماعي", n: `${ar(M.group.max || 6)} طلاب بحد أقصى من نفس المقرر`, pr: prTag("group"), badge: "أرخص من الخاص",
     has: ["مكالمة فيديو لطلاب نفس المقرر", "سؤالك ينجاوب لأن العدد صغير", "مراجعة الفاينل على منهجكم"], go: "#book", s: "group", b: "احجز مكانك" }
 ].map((o, i) => `<div class="paper ${i % 2 ? "tilt2" : "tilt"}${i === 1 ? " reco" : ""}">${i === 1 ? '<span class="rec">الأنسب للفاينل</span>' : ""}
   <h4>${esc(o.t)}</h4><p style="margin:0;color:var(--muted)">${esc(o.n)}</p>${o.badge ? `<span class="badge">${esc(o.badge)}</span>` : ""}
   <div class="pr">${o.pr}</div><ul>${o.has.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
-  <div class="foot"><a class="go" href="${o.go}"${o.s ? ` data-svc="${o.s}"` : ""}>${esc(o.b)}</a></div></div>`).join("");
-$("#offList").addEventListener("click", e => { const a = e.target.closest("[data-svc]"); if (!a) return; $("#fSvc").value = a.dataset.svc; svcChange(); });
-$("#meetNote").innerHTML = `أو احجز ميتنج على منهجك: خاص أو جماعي${M.offerOn ? ` (${esc(M.offerName || "عرض الفاينل")})` : ""}.`;
+  <div class="foot"><a class="go" href="${o.go}"${o.s ? ` data-svc="${o.s}"` : ""}${o.ext ? ' target="_blank" rel="noopener"' : ""}>${esc(o.b)}</a></div></div>`).join("");
 $("#tKick").textContent = D.teacher.kick || "فريق سهرة";
 $("#sign").textContent = D.teacher.name;
 $("#tName").textContent = D.teacher.name; $("#tLine").textContent = D.teacher.line;
@@ -82,7 +75,6 @@ $("#facts").innerHTML = D.teacher.facts.map(([a,b]) => `<div><b>${esc(a)}</b><sp
 $("#faqList").innerHTML = D.faq.map(([q,a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
 if (!C.api) { const fl = $("#fFile"); if (fl) { fl.hidden = true; const lb = document.querySelector('label[for="fFile"]'); if (lb) lb.hidden = true; } }
 if (C.whatsapp) { const w = $("#waFoot"); w.href = `https://wa.me/${C.whatsapp}`; w.hidden = false; $("#waBook").href = wa("السلام عليكم، أنا طالب في جامعة طيبة، مقرر MATH "); }
-$("#extras").innerHTML = `تحتاج جزء مو في الباقات؟ ميتنج خاص أو جماعي على نفس الجزء. ${askA("ميتنج على جزء من المنهج")}`;
 const order = (() => { const d = new Date(), p = n => String(n).padStart(2,"0"); return `SH-${p(d.getMonth()+1)}${p(d.getDate())}-${Math.random().toString(36).slice(2,6).toUpperCase()}`; })();
 $("#oid").textContent = order; $("#fOrder").value = order;
 
@@ -90,30 +82,34 @@ $("#oid").textContent = order; $("#fOrder").value = order;
 
 function render(){
   const c = course(), d = st.d, chs = chapters();
-  if (st.auto) st.pkg = d <= 3 ? "final" : "full";
+  if (st.auto) st.opt = d <= 2 ? "meet" : "custom";
   const ready = chs.filter(ch => ch.status === "ready");
   const all = ready.reduce((s,ch) => s + ch.m, 0), fin = ready.filter(ch => ch.final).reduce((s,ch) => s + ch.m, 0);
   const hrs = Math.floor(all / 30) / 2; // تقريب لتحت: منكتبش ساعات أكثر من الموجود
   $("#title").textContent = `اختبار نهائي · ${c.name}`;
   $("#cHours").textContent = ar(hrs);
-  const per = Math.ceil((st.pkg === "final" ? fin : all) / d);
+  const per = Math.ceil((d <= 3 ? fin : all) / d);
   const nights = d === 1 ? "ليلة واحدة" : d === 2 ? "ليلتين" : `${ar(d)} ${d > 10 ? "ليلة" : "ليالي"}`;
-  $("#a1").textContent = st.pkg === "final"
-    ? `أيوه. ركّز على ${course().has ? "حل الاختبارات" : "بنوك الأسئلة ومراجعة الفاينل"}: ${hm(per)} فيديو كل ليلة، وخلّ وقت للحل.`
-    : per > 240 ? `صعب تلحق الكل في ${nights}. خذ باقة الفاينل وركّز على حل الاختبارات.`
+  const revise = c.noBank ? "حل الاختبارات" : "بنوك الأسئلة ومراجعة الفاينل";
+  $("#a1").textContent = d <= 3
+    ? `أيوه. ركّز على ${revise}: ${hm(per)} فيديو كل ليلة، وخلّ وقت للحل.`
+    : per > 240 ? `صعب تلحق الكل في ${nights}. ركّز على ${revise}.`
     : `أيوه. ${ar(hrs)} ساعة متقسّمة على ${nights}: ${hm(per)} فيديو كل ليلة، وخلّ وقت للحل.`;
   $("#pTime").textContent = nights;
-  $("#opts").innerHTML = D.packages.map((p,i) => {
-    return `<li><button type="button" data-id="${p.id}" aria-pressed="${p.id === st.pkg}">
+  $("#opts").innerHTML = D.options.map((p,i) => {
+    return `<li><button type="button" data-id="${p.id}" aria-pressed="${p.id === st.opt}">
     <span class="l">${letters[i]}</span><span class="n">${esc(p.name)}<small>${esc(p.note)}</small></span>
     <svg viewBox="0 0 580 60" preserveAspectRatio="none" aria-hidden="true"><path d="${ring}"/></svg>
-    ${p.id === st.pkg && st.auto ? '<span class="tip">الأنسب لك</span>' : ""}</button></li>`; }).join("");
-  $("#inc").innerHTML = `<ul>${has(pkg()).map(h => `<li>${esc(h)}</li>`).join("")}</ul>`;
-  $("#goTop").textContent = `سلّم الورقة واحجز ${pkg().name}`;
+    ${p.id === st.opt && st.auto ? '<span class="tip">الأنسب لك</span>' : ""}</button></li>`; }).join("");
+  $("#inc").innerHTML = `<ul>${opt().has.map(h => `<li>${esc(h)}</li>`).join("")}</ul>`;
+  const top = $("#goTop"), free = st.opt === "free";
+  top.textContent = free ? "افتح الشرح المجاني" : st.opt === "meet" ? "سلّم الورقة واحجز ميتنج" : "سلّم الورقة وارفع منهجك";
+  top.href = free ? C.youtube : "#book";
+  if (free) { top.target = "_blank"; top.rel = "noopener"; delete top.dataset.svc; } else { top.removeAttribute("target"); top.dataset.svc = st.opt === "meet" ? "private" : "custom"; }
 
   /* المنهج */
   const max = Math.max(...chs.map(ch => ch.m), 1);
-  $("#sylSub").textContent = `${c.name} (${c.code || c.en}) لطلاب ${uni().name}. ${c.tag}. ولو دكتورك ماشي في جزء مختلف، ارفع منهجك ونشرحه لك.` + ((D.soon||[]).length ? ` (${(D.soon||[]).map(k => cl(k)).join("، ")}: الشرح المسجّل نازل قريب، ولين ما ينزل ارفع منهجها واحجز ميتنج)` : "");
+  $("#sylSub").textContent = `${c.name} (${c.code || c.en}) لطلاب ${uni().name}. ${c.tag}. الشرح المسجّل ننزّله مجاني على يوتيوب. ولو دكتورك ماشي في جزء مختلف، ارفع منهجك ونشرحه لك.` + ((D.soon||[]).length ? ` (${(D.soon||[]).map(k => cl(k)).join("، ")}: الشرح المسجّل نازل قريب، ولين ما ينزل ارفع منهجها واحجز ميتنج)` : "");
   $("#sylList").innerHTML = chs.map((ch,i) => `<div class="ch${ch.final ? " fin" : ""}">
     <span class="num">${ar(i+1)}</span>
     <div><h4>${esc(ch.t)}</h4><p>${ch.l.map(esc).join(" · ")}</p></div>
@@ -121,44 +117,32 @@ function render(){
     ${ch.status === "ready" ? `<div class="bar"><i style="width:${Math.round(ch.m / max * 100)}%"></i></div>` : ""}
   </div>`).join("");
 
-  /* الباقات */
-  $("#pkSub").textContent = d <= 3 ? `اختبارك ${dayTxt(d)}، فباقة الفاينل هي اللي تلحقك.` : `اختبارك ${dayTxt(d)}، يعني لسه فيه وقت تفهم من الأول.`;
-  $("#pkList").innerHTML = D.packages.map((p,i) => {
-    const dif = p.id === "gold" ? `<p class="diff">كل اللي في الكورس كامل، وزيادة عليه لايف وأحد تسأله لين الاختبار</p>` : "";
-    return `<div class="paper ${i % 2 ? "tilt2" : "tilt"}${p.id === st.pkg ? " reco" : ""}">${p.id === st.pkg ? '<span class="rec">اختيارك</span>' : ""}
-    <h4>${letters[i]}) ${esc(p.name)}</h4><p style="margin:0;color:var(--muted)">${esc(p.note)}</p>
-    <div class="pr">${askA(`باقة «${p.name}» لمقرر ${c.name}`, "اسأل عن سعرها")}</div>
-    <ul>${has(p).map(h => `<li>${esc(h)}</li>`).join("")}</ul>${dif}
-    <div class="foot"><a class="go" href="#book" data-pick="${p.id}">احجز هذي</a></div></div>`; }).join("");
-
   /* الاستمارة */
-  $("#fUni").value = st.u; if ([...$("#fSubj").options].some(o => o.value === st.c)) $("#fSubj").value = st.c; $("#fPkg").value = st.pkg; $("#fExam").value = dayTxt(d);
+  $("#fUni").value = st.u; if ([...$("#fSubj").options].some(o => o.value === st.c)) $("#fSubj").value = st.c; $("#fExam").value = dayTxt(d);
   formSum();
-  $("#dPkg").textContent = pkg().name; $("#dPr").textContent = "اسأل عن السعر";
+  $("#dPkg").textContent = "تسجيل مخصوص أو ميتنج"; $("#dPr").textContent = "اسأل عن السعر";
   try { history.replaceState(null, "", `?${st.uSet ? `u=${st.u}&` : ""}c=${st.c}${d !== 6 ? "&d=" + d : ""}${location.hash}`); } catch(e){}
 }
 
 function formSum(){
-  const svc = $("#fSvc").value, rec = svc === "recorded", meet = svc === "private" || svc === "group";
-  const k = $("#fSubj").value, p = D.packages.find(x => x.id === $("#fPkg").value);
+  const svc = $("#fSvc").value, meet = svc === "private" || svc === "group";
+  const k = $("#fSubj").value;
   let rows = `<li><span>العرض</span><b>${esc(svcName(svc))}</b></li><li><span>المقرر</span><b>${esc(cl(k))}</b></li>`;
-  if (rec) rows += `<li><span>الباقة</span><b>${esc(p.name)}</b></li>`;
   const tot = meet && M.offerOn ? `على واتساب · ${M.offerName || "عرض الفاينل"}` : "نقوله لك على واتساب";
   $("#sum").innerHTML = rows + `<li class="tot"><span>السعر</span><b>${esc(tot)}</b></li>`;
   $("#send").textContent = C.api ? "أرسل الطلب" : "كمّل التسجيل في الفورم";
   $("#next").hidden = true;
   $("#hint").textContent = `الرد ${C.replyPromise}.`;
 }
-function svcChange(){ fillSubj(); formSum(); }
 
-$("#opts").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.pkg = b.dataset.id; st.auto = false; render(); });
-$("#pkList").addEventListener("click", e => { const a = e.target.closest("[data-pick]"); if (!a) return; st.pkg = a.dataset.pick; st.auto = false; render(); });
+$("#opts").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; st.opt = b.dataset.id; st.auto = false; render(); });
+/* أي زر عليه data-svc بيختار العرض في الاستمارة قبل ما ينزل لها */
+document.addEventListener("click", e => { const a = e.target.closest("[data-svc]"); if (!a) return; $("#fSvc").value = a.dataset.svc; formSum(); });
 $("#uni").value = st.u; $("#subj").value = st.c; $("#days").value = String(st.d);
 $("#uni").onchange = e => { st.u = e.target.value; st.uSet = true; render(); };
 $("#subj").onchange = e => { st.c = e.target.value; render(); };
 $("#days").onchange = e => { st.d = +e.target.value; st.auto = true; render(); };
-["#fUni","#fSubj","#fPkg"].forEach(s => $(s).addEventListener("change", formSum));
-$("#fSvc").addEventListener("change", svcChange);
+["#fUni","#fSubj","#fSvc"].forEach(s => $(s).addEventListener("change", formSum));
 
 /* الحجز: الموقع بيجهّز الطلب، والتسجيل الفعلي بيحصل في فورم جوجل.
    السعر والخصم هنا للعرض بس: المراجعة والتأكيد بيحصلوا في الشيت (الكود لازم يكون في قايمة المناديب، والإيصال لازم يطابق السعر). */
@@ -177,20 +161,20 @@ $("#bookForm").addEventListener("submit", e => {
   if (data.get("bot")) return;
   const name = cut(data.get("name"), 60), phone = tel(data.get("phone"));
   if (name.length < 2) { err.textContent = "اكتب اسمك."; $("#fName").focus(); return; }
-  const svc = data.get("service") || "recorded", file0 = f.file && f.file.files[0];
+  const svc = data.get("service") || "custom", file0 = f.file && f.file.files[0];
   if (!file0 && cut(data.get("note"), 1000).length < 4) { err.textContent = "ارفع المنهج أو اكتب الفصول اللي عليك، عشان نعرف وش نشرح."; $("#fNote").focus(); return; }
   if (data.get("course") === "other" && cut(data.get("note"), 1000).length < 4) { err.textContent = "اكتب اسم المقرر وكوده في خانة المنهج."; $("#fNote").focus(); return; }
   if (!phoneOk(phone)) { err.textContent = "اكتب رقم جوال صحيح، مثلًا 05xxxxxxxx."; $("#fPhone").focus(); return; }
-  const c = D.courses[data.get("course")], u = D.unis.find(x => x.id === data.get("uni")) || D.unis[0], p = D.packages.find(x => x.id === data.get("package"));
+  const c = D.courses[data.get("course")], u = D.unis.find(x => x.id === data.get("uni")) || D.unis[0];
   const meet = svc === "private" || svc === "group";
   /* رسايل الدفع في الشيت بتعرف العرض من أول كلمة ("ميتنج" / "نسجّلك"): ما تغيّرهاش */
-  const pkgTxt = svc === "recorded" ? p.name : meet ? (svc === "group" ? "ميتنج جماعي" : "ميتنج خاص") : svcName(svc);
+  const pkgTxt = meet ? (svc === "group" ? "ميتنج جماعي" : "ميتنج خاص") : svcName(svc);
   const note = cut(data.get("note"), 1000);
   const v = {
     order: data.get("order"), name, phone, tg: "",
     uni: u.name, college: "", course: c ? `${c.name} (${c.code || c.en})` : "مقرر ثاني", package: pkgTxt, service: svc, meetHours: "",
     code: "", price: "", exam: data.get("exam"),
-    note: cut([file0 && !fileOk(file0) ? "[ملفه ما انرفع، يرسله واتساب: " + cut(file0.name, 60) + "]" : "", svc !== "recorded" ? "[" + svcName(svc) + "]" : "", note.slice(0, 300), utm ? "[المصدر: " + utm + "]" : ""].filter(Boolean).join(" "), 400),
+    note: cut([file0 && !fileOk(file0) ? "[ملفه ما انرفع، يرسله واتساب: " + cut(file0.name, 60) + "]" : "", "[" + svcName(svc) + "]", note.slice(0, 300), utm ? "[المصدر: " + utm + "]" : ""].filter(Boolean).join(" "), 400),
     needs: note, hours: "", examIso: "", contact: "whatsapp",
     more: "", src: utm || (ref ? "distributor" : "direct")
   };
@@ -264,6 +248,6 @@ if (C.api && window.fetch) { try { if (!sessionStorage.getItem("sahra_v")) { ses
   [$("#facts"), $(".idcard")].forEach(el => el && io.observe(el));
   const rv = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in-view"); rv.unobserve(e.target); } }), { threshold: .15 });
   const watch = () => document.querySelectorAll("main .paper:not(.idcard):not(.rv), main .sec-t:not(.rv)").forEach(el => { el.classList.add("rv"); rv.observe(el); });
-  watch(); new MutationObserver(watch).observe($("#pkList"), { childList: true });
+  watch();
 })();
 }
