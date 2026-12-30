@@ -23,9 +23,8 @@ const st = {
   opt: null, auto: true,
   uSet: true  // سهرة لطلاب طيبة بس (٢١ ديسمبر)
 };
-/* الميتنجات بالساعة: السعر الأصلي، وسعر العرض لو شغال */
-const M = C.meetings || { private: { full: 60 }, group: { full: 40, max: 6 } };
-const rate = k => M.offerOn ? M[k].offer : M[k].full;
+/* الميتنجات: مفيش أسعار في الموقع */
+const M = C.meetings || { group: { max: 6 } };
 const SVC = [
   ["custom", "نسجّلك الجزء اللي عليك شرح"],
   ["private", "ميتنج خاص لك لحالك (بالساعة)"],
@@ -213,8 +212,9 @@ async function sendApi(v, f, g, tgUser){
     const j = await r.json();
     if (!j.ok) throw new Error(j.err || "x");
     try { localStorage.removeItem("sahra_last_order"); } catch(x) {}
-    $("#nextTxt").innerHTML = `<b>وصلنا طلبك ✓ رقم ${esc(v.order)}</b><br>نكلمك على ${v.contact === "whatsapp" ? "واتساب" : "تليجرام"} ${esc(C.replyPromise)}، ونتّفق على السعر، وبعدها نرسل لك فيديو تجريبي من ملفاتك.${late ? `<br><b>باقي ملفك:</b> ${file.size > MAX_FILE ? "أكبر من ٨ ميجا" : "مو PDF ولا صورة"}، فما انرفع مع الطلب. أرسله لنا على واتساب من هالزر.` : ""}`;
-    g.href = wa(`السلام عليكم، أرسلت طلب رقم ${v.order} من الموقع${late ? "، وهذا ملف المنهج:" : ""}`); g.textContent = late ? "أرسل الملف على واتساب" : "تبغى أسرع؟ كلّمنا واتساب";
+    const sent = file && !late; // الملف وصلنا مع الطلب
+    $("#nextTxt").innerHTML = `<b>وصلنا طلبك ✓ رقم ${esc(v.order)}</b><br><b>عشان نبدأ أسرع:</b> اضغط الزر ${sent ? "وأرسل لنا الرسالة على واتساب" : "وأرسل لنا المنهج أو صور الجزء اللي عليك"}. نرد عليك ${esc(C.replyPromise)}، ونتّفق على السعر، وبعدها نرسل لك فيديو تجريبي من ملفاتك.${late ? `<br><b>باقي ملفك:</b> ${file.size > MAX_FILE ? "أكبر من ٨ ميجا" : "مو PDF ولا صورة"}، فما انرفع مع الطلب.` : ""}`;
+    g.href = wa(`السلام عليكم، أرسلت طلب رقم ${v.order} من الموقع: ${v.course}.${sent ? "" : " وهذا المنهج:"}`); g.textContent = sent ? "أرسل طلبك على واتساب" : "أرسل المنهج على واتساب";
     $("#upForm").hidden = true; const ph = $("#payHint"); ph.innerHTML = ph.innerHTML.replace(/، أو ارفعه من هنا:$/, ".");
     $("#next").hidden = false; btn.textContent = "انرسل ✓";
     $("#next").scrollIntoView({ behavior: "smooth", block: "center" });
